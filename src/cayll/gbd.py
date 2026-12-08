@@ -1,0 +1,98 @@
+"""The comparison with GBD 2023 of ANALYSIS_PLAN.md section 8, as made precise by amendment 5.
+
+GBD files stay outside the repository (IHME's user agreement); their default location is the workspace folder
+gbd-data/ next to this repository's parent, and scripts take another path as an argument.
+"""
+
+from __future__ import annotations
+
+import csv
+from collections import defaultdict
+from pathlib import Path
+
+from cayll.server import ROOT
+
+GBD_DIR = ROOT.parents[1] / "gbd-data"
+EXPORTS = (
+    "results-c10e059f/extracted/IHME-GBD_2023_DATA-c10e059f-1.csv",  # 1991-1995
+    "results-8f951e21/extracted/IHME-GBD_2023_DATA-8f951e21-1.csv",  # 2011-2023
+)
+LOCATIONS = {"Kazakhstan": "KAZ", "Kyrgyzstan": "KGZ", "Tajikistan": "TJK", "Turkmenistan": "TKM", "Uzbekistan": "UZB"}
+
+# Amendment 5, item 1: each compared group as signed GBD causes.
+MAPPING: dict[str, list[tuple[int, str]]] = {
+    "neoplasms": [(1, "Neoplasms")],
+    "diabetes": [(1, "Diabetes mellitus")],
+    "ihd": [(1, "Ischemic heart disease")],
+    "cerebrovascular": [(1, "Stroke")],
+    "other_circulatory": [(1, "Cardiovascular diseases"), (-1, "Ischemic heart disease"), (-1, "Stroke")],
+    "respiratory": [
+        (1, "Lower respiratory infections"),
+        (1, "Upper respiratory infections"),
+        (1, "Chronic respiratory diseases"),
+    ],
+    "digestive": [(1, "Digestive diseases")],
+    "maternal": [(1, "Maternal disorders")],
+    "perinatal": [(1, "Neonatal disorders")],
+    "congenital": [(1, "Congenital birth defects")],
+    "transport": [(1, "Transport injuries")],
+    "suicide": [(1, "Self-harm")],
+    "homicide": [(1, "Interpersonal violence")],
+    "covid": [(1, "COVID-19")],
+    "all_causes": [(1, "All causes")],
+}
+NOT_COMPARED = ("infectious", "other_endocrine", "ill_defined", "other_external", "all_other")
+
+
+def load_gbd_numbers(gbd_dir: Path = GBD_DIR) -> dict[tuple[str, int, str], tuple[float, float, float]]:
+    """GBD YLL numbers, all ages, both sexes: (iso3, year, cause name) -> (value, lower, upper)."""
+    out: dict[tuple[str, int, str], tuple[float, float, float]] = {}
+    for name in EXPORTS:
+        with (gbd_dir / name).open(newline="", encoding="utf-8") as handle:
+            for row in csv.DictReader(handle):
+                if row["metric_name"] != "Number" or row["age_name"] != "All ages" or row["sex_name"] != "Both":
+                    continue
+                key = (LOCATIONS[row["location_name"]], int(row["year"]), row["cause_name"])
+                out[key] = (float(row["val"]), float(row["lower"]), float(row["upper"]))
+    return out
+
+
+def group_value(numbers: dict, iso3: str, years: list[int], group: str) -> tuple[float, float, float]:
+    """A compared group's GBD YLL summed over years: value, and the signed sums of the causes' bounds.
+
+    The bounds are only indicative: GBD's intervals do not add across causes or years.
+    """
+    totals = defaultdict(float)
+    for year in years:
+        for sign, cause in MAPPING[group]:
+            value, lower, upper = numbers[(iso3, year, cause)]
+            totals["val"] += sign * value
+            totals["lower"] += sign * lower
+            totals["upper"] += sign * upper
+    return totals["val"], totals["lower"], totals["upper"]
+
+
+def ranks(values: list[float]) -> list[float]:
+    """Ranks starting at 1 for the largest value, ties sharing their average rank."""
+    order = sorted(range(len(values)), key=lambda i: -values[i])
+    out = [0.0] * len(values)
+    i = 0
+    while i < len(order):
+        j = i
+        while j + 1 < len(order) and values[order[j + 1]] == values[order[i]]:
+            j += 1
+        for k in range(i, j + 1):
+            out[order[k]] = (i + j) / 2 + 1
+        i = j + 1
+    return out
+
+
+def spearman(a: list[float], b: list[float]) -> float:
+    """Spearman rank correlation: Pearson correlation of the ranks (handles ties)."""
+    ra, rb = ranks(a), ranks(b)
+    n = len(a)
+    ma, mb = sum(ra) / n, sum(rb) / n
+    cov = sum((x - ma) * (y - mb) for x, y in zip(ra, rb, strict=True))
+    va = sum((x - ma) ** 2 for x in ra)
+    vb = sum((y - mb) ** 2 for y in rb)
+    return cov / (va * vb) ** 0.5
