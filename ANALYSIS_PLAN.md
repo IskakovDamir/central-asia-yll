@@ -169,3 +169,27 @@ This adds a descriptive check and changes no group, measure, window or rule. It 
 2. The check, decided with Damir. For every country, ICD-10 year and sex, `scripts/pull_nervous.py` stores the deaths coded G00-G99 (diseases of the nervous system) and, in years with detailed codes (lists 103 and 104), G93 (other disorders of brain) and G31 (other degenerative diseases of nervous system); list 101 cannot isolate G93 or G31. `scripts/nervous_table.py` sets them beside the circulatory and residual groups in `data/derived/posthoc_nervous_system.csv`.
 3. What it shows (both sexes). In Kazakhstan G00-G99 holds 0.9 % to 1.2 % of registered deaths in 2004-2010 and 19.1 % in 2024, G93 alone rises from 1.6 % in 2013 to 14.1 % in 2024, and the circulatory groups fall from 51.1 % in 2004 to 22.2 % in 2024. In the other four countries G00-G99 stays between 1.0 % and 3.5 % of deaths in every ICD-10 year except Uzbekistan in 2022 (5.0 %).
 4. How it is used. The cause groups stay as registered and no deaths are moved between groups, because the data do not say where these deaths belong. The write-up reports the shift in its data quality section, says that it points to a change in how deaths are coded in Kazakhstan, and treats Kazakhstan's change in the circulatory groups and in the residual group between windows as unreliable.
+
+### Amendment 5 (2026-12-08, before any comparison with GBD was computed)
+
+This makes section 8 precise. The GBD 2023 Results exports (YLL, both sexes, 1991-1995 and 2011-2023) and our YLL with the GBD 2023 reference life table had been produced at this point, and no ratio, share difference or rank correlation between them had been computed.
+
+1. Mapping. Each broad group is compared with one GBD cause, or with a GBD cause minus named children, or with a sum of GBD causes whose ICD-10 content matches the group:
+   - neoplasms: Neoplasms;
+   - diabetes: Diabetes mellitus;
+   - ischaemic heart disease: Ischemic heart disease;
+   - cerebrovascular disease: Stroke;
+   - other circulatory diseases: Cardiovascular diseases minus Ischemic heart disease and Stroke;
+   - respiratory diseases: Lower respiratory infections plus Upper respiratory infections plus Chronic respiratory diseases;
+   - digestive diseases: Digestive diseases;
+   - maternal conditions: Maternal disorders;
+   - perinatal conditions: Neonatal disorders;
+   - congenital anomalies: Congenital birth defects;
+   - transport injuries: Transport injuries;
+   - suicide: Self-harm;
+   - homicide: Interpersonal violence;
+   - COVID-19: COVID-19.
+   Not compared: infectious and parasitic diseases (GBD spreads A00-B99 over several branches and adds codes outside A00-B99, such as meningitis), other endocrine, nutritional and metabolic diseases (spread over several GBD branches), ill-defined causes (GBD reassigns them), other external causes (they include events of undetermined intent, which GBD reassigns) and all other diseases (a residual). All causes are compared as a whole.
+2. Measure. Ratios and shares use YLL numbers, because GBD's age-standardised rates use GBD's own standard population and ours use ESP 1976. Both sexes only, since the exports hold both sexes only.
+3. Years. GBD years are summed over the years of each window that both sources have: 1991-1995 for the early window, and for the latest window Kazakhstan and Uzbekistan 2020-2023 (the exports end in 2023), Kyrgyzstan 2019-2023, Tajikistan 2018-2022 and Turkmenistan 2011-2015. Our YLL are summed over the same years.
+4. The Spearman rank correlation is taken over the compared groups only, ranked by YLL number in each source.
