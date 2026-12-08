@@ -9,6 +9,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import os
 import re
 import shutil
 import sys
@@ -55,13 +56,16 @@ def _source_files(result: dict[str, Any]) -> str:
 class Server:
     """One MCP session to who-europe-mcp that stores every answer."""
 
-    def __init__(self) -> None:
+    def __init__(self, env: dict[str, str] | None = None) -> None:
+        self._env = env
         self._stack = AsyncExitStack()
         self.client: Client | None = None
         self._manifest_rows: list[dict[str, str]] = []
 
     async def __aenter__(self) -> Self:
-        params = StdioServerParameters(command=server_command(), args=[])
+        # Extra environment variables (such as the path of a local life table) stay out of the stored arguments.
+        env = {**os.environ, **self._env} if self._env else None
+        params = StdioServerParameters(command=server_command(), args=[], env=env)
         self.client = await self._stack.enter_async_context(Client(params))
         return self
 
