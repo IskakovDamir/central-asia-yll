@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install
-        run: uv venv && uv pip install -e ".[test]"
+        run: uv pip install -e ".[test]"
       - name: Lint
         run: uvx ruff check . && uvx ruff format --check .
       - name: Unit tests
