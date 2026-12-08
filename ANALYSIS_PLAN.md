@@ -145,3 +145,10 @@ These make section 4.1 precise for the cause lists in the data; they change no q
 2. In years reported with three-character ICD-10 codes (list 103), COVID-19 is U07, which also holds U07.0 (vaping-related disorder); years with list 104 use U07.1-U07.2.
 3. The respiratory group follows the Mortality Tabulation List 1 range J00-J98, so J99 falls under all other diseases; the digestive group is K00-K92.
 4. "All other diseases" is computed as all causes minus every other group, so the groups add up to all causes by construction. `scripts/check_groups.py` checks that no group is negative in any age group.
+
+### Amendment 2 (2026-12-08, before any YLL, rate or share was computed)
+
+This makes section 4.2 precise; it changes no question, window, measure or rule.
+
+1. Table 8 of the WHO Mortality Database documentation leaves some codes of an aggregate outside all of its subcategories: 1057 is printed as F20-F99, so the dementias and other codes in F01-F09 sit only in 1055, and 1073 is J10-J11, so J09 sits only in 1072; smaller gaps exist under 1001, 1026, 1051, 1058, 1064, 1078, 1084 and 1087. Each such aggregate gets one extra category for its remaining codes, so that no registered death drops out of the detailed ranking. In list 101 (Turkmenistan) the extra category is the aggregate minus its subcategories.
+2. In years reported with three-character codes (list 103), category 1903 (COVID-19) is U07, and category 1902 (U07.0, vaping-related disorder) cannot be separated and is not ranked.
