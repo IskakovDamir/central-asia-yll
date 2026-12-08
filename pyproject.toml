@@ -6,7 +6,7 @@ requires-python = ">=3.11"
 license = { file = "LICENSE" }
 dependencies = [
   "mcp>=2.3,<3",
-  "who-europe-mcp @ git+https://github.com/IskakovDamir/who-europe-mcp@ec5949b",
+  "who-europe-mcp @ git+https://github.com/IskakovDamir/who-europe-mcp@27571d0",
 ]
 optional-dependencies.test = [ "pytest" ]
 
