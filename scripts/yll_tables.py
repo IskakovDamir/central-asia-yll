@@ -14,10 +14,10 @@ from __future__ import annotations
 import csv
 import sys
 
-from cayll.groups import GROUP_ORDER
 from cayll.server import ROOT
-from cayll.years import COUNTRIES, SEXES, WINDOWS, YEARS
-from cayll.yll import Yll, add_population, crude_rate, load_yll, standardised_rate, wpp_population
+from cayll.tables import measures, window_rows, year_ylls
+from cayll.years import WINDOWS
+from cayll.yll import wpp_population
 
 OUT = ROOT / "data" / "derived"
 
@@ -30,28 +30,11 @@ def registered() -> dict[tuple[str, int, str], tuple[str, float]]:
         }
 
 
-def measures(y: Yll, population: dict[int, float]) -> dict[str, str]:
-    return {
-        "deaths": f"{y.deaths:.1f}",
-        "yll": f"{y.yll:.1f}",
-        "yll_per_death": f"{y.yll / y.deaths:.3f}" if y.deaths else "",
-        "crude_rate": f"{crude_rate(y, population):.2f}",
-        "standardised_rate": f"{standardised_rate(y, population):.2f}",
-    }
-
-
 def main(table: str) -> None:
     population = wpp_population()
     reg = registered()
-    by_year: dict[tuple[str, int, str], dict[str, Yll]] = {}
-    worst = 0.0
-    for iso3 in COUNTRIES:
-        for year in YEARS[iso3]:
-            for sex in SEXES:
-                groups = {g: load_yll(table, iso3, year, sex, g) for g in GROUP_ORDER}
-                groups["all_causes"] = sum(groups.values(), Yll())
-                by_year[(iso3, year, sex)] = groups
-                worst = max(worst, abs(groups["all_causes"].deaths - reg[(iso3, year, sex)][1]))
+    by_year = year_ylls(table)
+    worst = max(abs(groups["all_causes"].deaths - reg[key][1]) for key, groups in by_year.items())
     print(f"largest gap between summed group deaths and registered all-cause deaths: {worst:.3f}")
     if worst > 0.5:
         raise SystemExit("group deaths do not add up to all causes; stopping")
@@ -68,32 +51,7 @@ def main(table: str) -> None:
                     writer.writeheader()
                 writer.writerow(row)
 
-    rows = []
-    for window, per_country in WINDOWS.items():
-        for iso3, years in per_country.items():
-            for sex in SEXES:
-                present = [y for y in years if (iso3, y, sex) in by_year]
-                pop: dict[int, float] = {}
-                sums: dict[str, Yll] = {g: Yll() for g in [*GROUP_ORDER, "all_causes"]}
-                for year in present:
-                    pop = add_population(pop, population[(iso3, year, sex)])
-                    for group, y in by_year[(iso3, year, sex)].items():
-                        sums[group] = sums[group] + y
-                total = sums["all_causes"].yll
-                ranked = sorted(GROUP_ORDER, key=lambda g: -sums[g].yll)
-                for group, y in sums.items():
-                    row = {
-                        "iso3": iso3,
-                        "window": window,
-                        "years": f"{years[0]}-{years[-1]}",
-                        "years_present": len(present),
-                        "sex": sex,
-                        "group": group,
-                    }
-                    row.update(measures(y, pop))
-                    row["share_of_yll"] = f"{y.yll / total:.4f}" if total else ""
-                    row["rank"] = ranked.index(group) + 1 if group in ranked and y.yll > 0 else ""
-                    rows.append(row)
+    rows = window_rows(by_year, population, WINDOWS)
     with (OUT / f"yll_{table}_by_window.csv").open("w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
         writer.writeheader()
