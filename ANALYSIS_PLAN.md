@@ -1,0 +1,140 @@
+# Analysis plan: years of life lost by cause in Central Asia
+
+Written on 2026-12-08, before any number for this analysis was computed. This file is the first commit of the repository, so its date can be checked. Any later change to the plan is added as a dated amendment at the end of this file; the text above the amendments is not edited.
+
+Author: Damir Iskakov. The analysis uses `who-europe-mcp` (https://github.com/IskakovDamir/who-europe-mcp), an MCP server built for this project, for every death count, every years-of-life-lost (YLL) calculation and every WHO/Europe indicator.
+
+## 1. Question
+
+Which causes of death cost Kazakhstan, Kyrgyzstan, Tajikistan, Turkmenistan and Uzbekistan the most years of life; how has this changed since the early 1990s; how do the five countries compare with the WHO European Region; and where are the registered data too thin to say.
+
+A second question, answered in its own section: how do YLL computed from registered deaths compare with the YLL that the Global Burden of Disease study (GBD) models for the same countries, causes and years.
+
+## 2. Data sources
+
+| Source | What it gives | Access | Terms |
+|---|---|---|---|
+| WHO Mortality Database, raw files (WHO) | Registered deaths by cause, sex and age group per country and year | `who-europe-mcp`: `get_deaths_by_age`, `compute_years_of_life_lost` | Acknowledge WHO, credit the analysis to its author, no commercial use, refer anyone who wants the files to WHO |
+| WHO/Europe European mortality database (HFA-MDB) | Age-standardised death rates (SDR) by cause for each country and for the WHO European Region | `who-europe-mcp`: `get_measure_data` | CC BY-NC-SA 3.0 IGO |
+| UN World Population Prospects 2024 (UN DESA Population Division) | Population by sex and five-year age group (1 July), and estimated deaths by sex and age, for every year | CSV files from https://population.un.org/wpp/ | CC BY 3.0 IGO |
+| WHO Global Health Estimates standard loss function | Remaining life expectancy by age used to value each death (main analysis) | Table 2.1 of WHO/HSD/DDA/GHE/2026.3, read by `who-europe-mcp` | Read on the user's machine, values not redistributed |
+| GBD 2023 reference life table (IHME) | Remaining life expectancy by age (sensitivity analysis and GBD comparison) | CSV downloaded by Damir from the GHDx record "GBD 2023 Demographics 1950-2023" | IHME user agreement, no redistribution |
+| GBD 2023 results (IHME) | Modelled YLL by cause, country, sex and year | GBD Results Tool export by Damir | IHME user agreement, no redistribution |
+
+WPP 2024 values for 2024 are projections (medium variant). They are used only where a window includes 2024, and the write-up says so.
+
+## 3. Countries, years and periods
+
+The WHO Mortality Database holds these years for the national level (WHO availability file of 20 February 2026):
+
+| Country | ICD-9 years (list) | ICD-10 years (list) |
+|---|---|---|
+| Kazakhstan | 1981-1982, 1985-1990 (09N), 1991-2003 (09B) | 2004-2012 (101), 2013-2015 and 2017 (103), 2016 and 2018-2024 (104) |
+| Kyrgyzstan | 1981-1982, 1985-1999 (09N) | 2000-2023 (104) |
+| Tajikistan | 1981-1982, 1985-2005 (09N) | 2016-2022 (103) |
+| Turkmenistan | 1981-1982, 1985-1990 (09N), 1991-1993 (09B), 1994-1998 (09N) | 1999-2015 (101) |
+| Uzbekistan | 1981-1982, 1985-2003 (09N) | 2004-2005 and 2009-2019 (103), 2020-2024 (104) |
+
+Two five-year windows are compared for each country, with deaths and population summed over the years of a window:
+
+- early window: 1991-1995 for all five countries;
+- latest window: the last five years with data, which are 2020-2024 for Kazakhstan and Uzbekistan, 2019-2023 for Kyrgyzstan, 2018-2022 for Tajikistan and 2011-2015 for Turkmenistan.
+
+Annual series by broad cause group are also shown for every year with data from 1991 on, as context for the two windows.
+
+The latest windows of four countries include the COVID-19 pandemic. COVID-19 is its own cause group, and a pre-pandemic window (2015-2019; 2016-2019 for Tajikistan, which has no 2015 data) is reported as a sensitivity analysis. Turkmenistan's latest window ends in 2015 and needs no such check. Turkmenistan has no data after 2015, so its latest window is ten years older than the others; every comparison involving it says so.
+
+## 4. Cause groups
+
+### 4.1 Broad groups (both windows, all countries)
+
+The broad groups can be built in ICD-9 and ICD-10 alike. ICD-9 years use the Basic Tabulation List (09B) or the special list reported by former USSR countries (09N), which uses the same BTL items with additional detailed items (WHO Mortality Database documentation, Table 6), so the BTL chapters below apply to both. Whether a file reports chapter totals next to their detailed items, or only the detailed items, is checked before summing, so no death is counted twice.
+
+| Group | ICD-10 | ICD-9 BTL | ICD-10 Mortality Tabulation List 1 (101) |
+|---|---|---|---|
+| Infectious and parasitic diseases | A00-B99 | B01-B07 | 1001 |
+| Neoplasms | C00-D48 | B08-B17 | 1026 |
+| Diabetes mellitus | E10-E14 | B181 | 1052 |
+| Other endocrine, nutritional and metabolic diseases | E00-E07, E15-E88 | B18 except B181, B19 | 1051 minus 1052 |
+| Ischaemic heart disease | I20-I25 | B27 | 1067 |
+| Cerebrovascular disease | I60-I69 | B29 | 1069 |
+| Other circulatory diseases | I00-I19, I26-I59, I70-I99 | B25, B26, B28, B30 | 1064 minus 1067 and 1069 |
+| Respiratory diseases | J00-J98 | B31, B32 | 1072 |
+| Digestive diseases | K00-K92 | B33, B34 | 1078 |
+| Maternal conditions | O00-O99 | B38-B41 | 1087 |
+| Perinatal conditions | P00-P96 | B45 | 1092 |
+| Congenital anomalies | Q00-Q99 | B44 | 1093 |
+| Ill-defined causes | R00-R99 | B46 | 1094 |
+| Transport injuries | V01-V99 | B47 | 1096 |
+| Suicide | X60-X84 | B54 | 1101 |
+| Homicide | X85-Y09 | B55 | 1102 |
+| Other external causes | V01-Y89 except the three above | B48-B53, B56 | 1095 minus 1096, 1101 and 1102 |
+| COVID-19 | U07.1, U07.2 | none | 1903 |
+| All other diseases | every remaining code | every remaining item | every remaining code |
+
+The groups add up to all causes. The ICD-9 and ICD-10 boundaries of a group are close but not identical; the write-up states this and does not read small changes in a group across the ICD-9 to ICD-10 switch as real.
+
+### 4.2 Detailed causes (latest window)
+
+The categories of the ICD-10 Mortality Tabulation List 1 are the detailed level for all five countries in the latest window: Turkmenistan reports in this list, and the other four report three- or four-character ICD-10 codes that `who-europe-mcp` aggregates into the list's categories using the ICD-10 ranges in the WHO Mortality Database documentation (Table 8). Only the most specific categories are ranked (for example 1029, stomach cancer, and not 1026, all neoplasms).
+
+## 5. Measures
+
+- YLL for each group, country, sex, window and year: deaths in each age group times the standard remaining life expectancy for that age, undiscounted and not age-weighted, computed by `compute_years_of_life_lost`. The main analysis uses the WHO GHE standard loss function. Deaths of unspecified age are spread over the age groups in proportion to deaths of known age, and their share is reported.
+- Crude YLL rate per 100,000: YLL divided by the WPP 2024 population of the same country, sex and years.
+- Age-standardised YLL rate per 100,000: direct standardisation of age-specific YLL rates to the European standard population used by WHO/Europe for its SDRs, so that our rates and WHO/Europe's SDRs share one standard. The source of the standard's values is recorded in the code.
+- Share of a country-window's YLL taken by each group, and the rank of each group by YLL.
+- YLL per death for each group.
+
+All measures are reported for both sexes combined, and for men and women separately.
+
+## 6. Completeness rules
+
+These rules are applied to every country-window before results are read, and the write-up reports them as findings in their own right.
+
+1. Registration completeness: registered all-cause deaths divided by WPP 2024 estimated deaths for the same country, sex and years. High is 0.90 or more, moderate 0.80 to 0.90, low below 0.80. For a low window, cause shares and ranks are reported with a caveat, and its YLL rates are shown but not used to compare levels with other countries or windows.
+2. Ill-defined causes: the share of deaths in R00-R99 (B46 in ICD-9, 1094 in list 101). Below 0.10 is acceptable, 0.10 to 0.20 is reported with a caveat, and at 0.20 or more the detailed ranking of section 4.2 is not reported for that window (broad groups only).
+3. Years present: a window counts only if at least three of its five years have data. All windows in section 3 meet this rule.
+4. Deaths of unspecified age: a share above 0.05 in a window is reported as a caveat.
+5. A finding about a cause is phrased as being about registered deaths. Where rules 1 or 2 flag a window, the write-up says what the data cannot show.
+
+## 7. Comparisons
+
+1. Within each country, between the two windows: change in the age-standardised YLL rate and in the share and rank of each broad group.
+2. Between the five countries, in the latest window: age-standardised YLL rates by broad group, for windows with registration completeness of 0.80 or more.
+3. With the WHO European Region: WHO/Europe's own SDRs from HFA-MDB, both sexes, for each country, for the WHO European Region (`WHO_EURO`) and for its Central Asian group (`CARINFONET`). The ratio of each country's SDR to the regional SDR is reported for the mean over 1991-1995 and for the mean over the last five years that HFA-MDB has for each country (the years used are stated). Measures: all causes (HFAMDB_113), circulatory diseases (275), ischaemic heart disease (437), cerebrovascular diseases (146), malignant neoplasms (634), respiratory diseases (307), digestive diseases (291), chronic liver disease and cirrhosis (159), infectious and parasitic diseases (404), diabetes mellitus (199), external causes (377), transport accidents (798), suicide (771), homicide (388) and ill-defined causes (782). These SDRs rest on the same registered deaths and inherit WHO/Europe's caveat on under-registration in Central Asia.
+4. With GBD 2023 (section 8).
+
+No significance tests are made on changes over time; the analysis is descriptive. It makes no causal claims and no forecasts, and it does not impute missing years.
+
+## 8. Comparison with GBD 2023
+
+For this section our YLL are recomputed with the GBD 2023 reference life table, so that both sides value a death the same way. GBD YLL (number and age-standardised rate, both sexes, all ages) are mapped to the broad groups of section 4.1 through GBD's cause hierarchy; groups that cannot be matched one to one are reported as not compared. For each country, window and group:
+
+- the ratio of registered-death YLL to GBD YLL;
+- the difference in each group's share of all YLL;
+- the Spearman rank correlation between the two rankings of the broad groups.
+
+A ratio below 0.67 or above 1.5 is reported as a large disagreement. GBD adjusts for incomplete registration and reassigns ill-defined and other unusable codes, so disagreement is expected; the section reports where and how large it is, and does not decide which source is right.
+
+## 9. Sensitivity analyses
+
+1. GBD 2023 reference life table in place of the WHO GHE standard loss function for the main tables.
+2. Pre-pandemic window (section 3) in place of the latest window.
+3. Ill-defined deaths spread over the other disease groups in proportion to their deaths, in place of being kept as their own group.
+
+## 10. Reproducibility and records
+
+- Every call to `who-europe-mcp` is made by scripts in this repository, and each result is stored with its request, retrieval date and the `source` block the server returns (file names, WHO Last-Modified dates and SHA-256 of the raw files).
+- Raw query results from the WHO Mortality Database and from GBD stay out of the public repository because of their terms; the repository holds a manifest with the SHA-256 and retrieval date of each stored result, and the derived tables (YLL, rates, shares, ratios) that the write-up uses. Anyone can rebuild the raw results by running the scripts, which download the files from WHO.
+- WPP 2024 subsets may be stored in the repository with attribution under CC BY 3.0 IGO.
+- Every number in the write-up traces to a derived table in the repository and from there to a stored query result.
+- Versions of `who-europe-mcp` and of every source file are recorded with each run.
+
+## 11. Output
+
+A reproducible script or notebook, a few figures, and a short write-up in English for Damir's site. Whether the result is strong enough for a preprint is decided with Damir after the write-up exists.
+
+## Amendments
+
+None yet.
