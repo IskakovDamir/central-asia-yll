@@ -137,4 +137,11 @@ A reproducible script or notebook, a few figures, and a short write-up in Englis
 
 ## Amendments
 
-None yet.
+### Amendment 1 (2026-12-08, before any YLL, rate or share was computed)
+
+These make section 4.1 precise for the cause lists in the data; they change no question, window, measure or rule.
+
+1. In list 09N the broad groups are built from its chapter codes CH01 to CH17, which stand for the BTL chapter ranges of section 4.1 (WHO Mortality Database documentation, Table 6), and from the BTL items B181, B27, B29, B47, B54 and B55 for the specific groups. For every 09N country-year of the five countries, the chapters add up to all causes, and those items lie inside their chapters; B47 equals B471 plus S479, so it holds all transport injuries.
+2. In years reported with three-character ICD-10 codes (list 103), COVID-19 is U07, which also holds U07.0 (vaping-related disorder); years with list 104 use U07.1-U07.2.
+3. The respiratory group follows the Mortality Tabulation List 1 range J00-J98, so J99 falls under all other diseases; the digestive group is K00-K92.
+4. "All other diseases" is computed as all causes minus every other group, so the groups add up to all causes by construction. `scripts/check_groups.py` checks that no group is negative in any age group.
