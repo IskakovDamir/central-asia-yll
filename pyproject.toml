@@ -8,6 +8,7 @@ dependencies = [
   "mcp>=2.3,<3",
   "who-europe-mcp @ git+https://github.com/IskakovDamir/who-europe-mcp@27571d0",
 ]
+optional-dependencies.figures = [ "matplotlib>=3.8" ]
 optional-dependencies.test = [ "pytest" ]
 
 [build-system]
