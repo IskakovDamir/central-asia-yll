@@ -17,6 +17,7 @@ import re
 import sys
 from collections.abc import Callable
 from functools import cache
+from pathlib import Path
 
 from cayll.server import ROOT
 
@@ -189,8 +190,15 @@ add("manifest_rows", manifest_rows, n0)
 YEARS_TEXT = {(r["iso3"], r["window"]): r["years"] for r in table(Q) if r["sex"] == "ALL"}
 
 
-def render() -> tuple[str, list[dict[str, str]]]:
-    template = TEMPLATE.read_text()
+def russian(value: str) -> str:
+    """Russian number style: a space between thousands and a decimal comma (19.1% -> 19,1%, 33,381 -> 33 381)."""
+    if not re.fullmatch(r"-?[\d,]+(\.\d+)?%?", value):
+        return value
+    return value.replace(",", "\u00a0").replace(".", ",")
+
+
+def render(template_path: Path, style: Callable[[str], str] = str) -> tuple[str, list[dict[str, str]]]:
+    template = template_path.read_text()
     used = set(re.findall(r"\{\{([a-z0-9_]+)\}\}", template))
     log = []
     values: dict[str, str] = {}
@@ -204,25 +212,36 @@ def render() -> tuple[str, list[dict[str, str]]]:
             raise SystemExit(f"placeholder {{{{{key}}}}} has no source in NUMBERS")
         getter, fmt = NUMBERS[key]
         raw, source = getter()
-        values[key] = fmt(raw)
-        log.append({"key": key, "value": values[key], "raw": repr(raw), "source": source})
+        values[key] = style(fmt(raw))
+        log.append({"key": key, "value": fmt(raw), "raw": repr(raw), "source": source})
     text = re.sub(r"\{\{([a-z0-9_]+)\}\}", lambda m: values[m.group(1)], template)
     return text, log
 
 
+DOCUMENTS = [
+    (TEMPLATE, OUTPUT, str),
+    (ROOT / "writeup" / "SUMMARY.ru.template.md", ROOT / "writeup" / "SUMMARY.ru.md", russian),
+]
+
+
 def main() -> None:
-    text, log = render()
-    if "--check" in sys.argv:
-        if OUTPUT.read_text() != text:
-            raise SystemExit("WRITEUP.md differs from a fresh render; run scripts/render_writeup.py")
-        print(f"WRITEUP.md matches the tables ({len(log)} numbers)")
-        return
-    OUTPUT.write_text(text)
-    with LOG.open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=["key", "value", "raw", "source"])
-        writer.writeheader()
-        writer.writerows(log)
-    print(f"wrote WRITEUP.md with {len(log)} numbers")
+    logs: dict[str, dict[str, str]] = {}
+    for template, output, style in DOCUMENTS:
+        text, log = render(template, style)
+        logs.update({row["key"]: row for row in log})
+        name = output.relative_to(ROOT)
+        if "--check" in sys.argv:
+            if output.read_text() != text:
+                raise SystemExit(f"{name} differs from a fresh render; run scripts/render_writeup.py")
+            print(f"{name} matches the tables ({len(log)} numbers)")
+        else:
+            output.write_text(text)
+            print(f"wrote {name} with {len(log)} numbers")
+    if "--check" not in sys.argv:
+        with LOG.open("w", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=["key", "value", "raw", "source"])
+            writer.writeheader()
+            writer.writerows(sorted(logs.values(), key=lambda r: r["key"]))
 
 
 if __name__ == "__main__":
