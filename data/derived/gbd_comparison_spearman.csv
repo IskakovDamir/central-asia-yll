@@ -1,0 +1,11 @@
+iso3,window,years,groups_ranked,spearman,all_cause_ratio
+KAZ,early,1991-1995,13,0.885,0.976
+KGZ,early,1991-1995,13,0.890,0.873
+TJK,early,1991-1995,13,0.846,0.770
+TKM,early,1991-1995,13,0.874,1.006
+UZB,early,1991-1995,13,0.956,0.962
+KAZ,latest,2020-2023,14,0.811,1.017
+KGZ,latest,2019-2023,14,0.820,0.989
+TJK,latest,2018-2022,14,0.666,0.657
+TKM,latest,2011-2015,13,0.923,0.981
+UZB,latest,2020-2023,14,0.837,0.747
