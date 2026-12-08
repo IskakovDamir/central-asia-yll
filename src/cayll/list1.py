@@ -18,9 +18,14 @@ from who_europe_mcp._http import HttpClient
 from who_europe_mcp._wmd_docs import categories, load
 
 
-def table8() -> dict[str, dict[str, Any]]:
+async def load_table8() -> dict[str, dict[str, Any]]:
     """List 1 as {code: {"name", "icd10"}} from WHO's documentation."""
-    return asyncio.run(load(HttpClient(timeout=120.0)))["101"]
+    return (await load(HttpClient(timeout=120.0)))["101"]
+
+
+def table8() -> dict[str, dict[str, Any]]:
+    """The same, for code that is not already running an event loop."""
+    return asyncio.run(load_table8())
 
 
 def most_specific(list1: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:

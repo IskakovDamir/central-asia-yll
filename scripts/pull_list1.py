@@ -12,13 +12,13 @@ import asyncio
 import time
 from pathlib import Path
 
-from cayll.list1 import most_specific, remainders, table8
+from cayll.list1 import load_table8, most_specific, remainders
 from cayll.server import Server, load
 from cayll.years import COUNTRIES, SEXES, WINDOWS
 
 
 async def main() -> None:
-    list1 = table8()
+    list1 = await load_table8()
     leaves = most_specific(list1)
     extra = remainders(list1)
     print(f"{len(leaves)} most specific List 1 categories and {len(extra)} remainder categories")
