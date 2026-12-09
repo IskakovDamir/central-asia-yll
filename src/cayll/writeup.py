@@ -426,6 +426,17 @@ for c in C:
         add(f"{k}_gbd_all_{w}", lambda c=c, w=w: one(G, "ratio", iso3=c, window=w, group="all_causes"), r2)
         add(f"{k}_bench_completeness_{w}", lambda c=c, w=w: one(BM, "completeness", iso3=c, window=w), r2)
         add(f"{k}_gbd_large_{w}", lambda c=c, w=w: one(GD, "large_disagreements", iso3=c, window=w), n0)
+    add(f"{k}_gbd_latest_years", lambda c=c: text(BM, "years", iso3=c, window="latest"))
+
+
+def per_registered_death(c: str, window: str) -> Callable:
+    """The all-cause age-standardised YLL rate of a window divided by its registration completeness."""
+    return both(lambda: one(W, f"{window}_rate", iso3=c, sex="ALL", group="all_causes"),
+                lambda: one(Q, "completeness", iso3=c, window=window, sex="ALL"), divide, "ratio")  # fmt: skip
+
+
+add("tkm_adjusted_ratio_all_causes", both(per_registered_death("TKM", "latest"), per_registered_death("TKM", "early"),
+                                          divide, "ratio"), r2)  # fmt: skip
 add("gbd_rho_min", lambda: agg(GS, "spearman", min, "minimum over countries and windows", lambda r: True), r2)
 add("gbd_rho_max", lambda: agg(GS, "spearman", max, "maximum over countries and windows", lambda r: True), r2)
 add("gbd_othercirc_min", lambda: agg(G, "ratio", min, "minimum over group=other_circulatory",
@@ -515,16 +526,25 @@ def fmt(value: str, how: Callable[[float], str]) -> str:
 
 def table_results() -> tuple[str, str]:
     """The table at the top: one column per country."""
+    # GBD 2023 ends in 2023, so the GBD row covers fewer years than the latest window of some countries.
+    short = [c for c in C if cell(G, "years", iso3=c, window="latest", group="all_causes")
+             != cell(Q, "years", iso3=c, window="latest", sex="ALL")]  # fmt: skip
+    (gbd_years,) = {cell(G, "years", iso3=c, window="latest", group="all_causes") for c in short}
+    assert gbd_years.endswith("2023") and short == ["KAZ", "UZB"]
+    gbd_en = (f"Registered YLL as a share of GBD's estimate, latest window ({gbd_years} for Kazakhstan and Uzbekistan, "
+              "the last year in GBD 2023)")  # fmt: skip
+    gbd_ru = ("Потерянные годы по зарегистрированным смертям как доля оценки GBD, последний период (для Казахстана и "
+              f"Узбекистана {gbd_years} годы: 2023 год последний в GBD 2023)")  # fmt: skip
     labels = {
         "en": ["Latest window", "Registered deaths as a share of the UN's estimate, latest window",
-               "Registered YLL as a share of GBD's estimate, latest window",
+               gbd_en,
                "Largest cause group by YLL in 1991-1995, circulatory disease as one group",
                "Largest cause group by YLL in the latest window, circulatory disease as one group",
                "Age-standardised YLL rate, latest window as a share of 1991-1995",
                "All-cause death rate relative to the WHO European Region, 1991-1995",
                "The same in the last years before 2020", "Main caveat"],
         "ru": ["Последний период", "Зарегистрированные смерти как доля оценки ООН, последний период",
-               "Потерянные годы по зарегистрированным смертям как доля оценки GBD, последний период",
+               gbd_ru,
                "Крупнейшая группа причин по потерянным годам в 1991-1995 годах (болезни кровообращения одной группой)",
                "Крупнейшая группа причин в последнем периоде (болезни кровообращения одной группой)",
                "Стандартизованный показатель потерянных лет: последний период как доля уровня 1991-1995 годов",
@@ -1007,6 +1027,11 @@ claim("Circulatory disease leads for both sexes in every latest window except fo
 claim("(Tajikistan's latest window)", "",
       lambda: min(table(GS), key=lambda r: float(r["spearman"]))["iso3"] == "TJK"
       and min(table(GS), key=lambda r: float(r["spearman"]))["window"] == "latest", f"{GS}: column spearman")  # fmt: skip
+claim("its latest rate is", "его последний уровень составит",
+      lambda: value(Q, "completeness", iso3="TKM", window="latest", sex="ALL")
+      < value(Q, "completeness", iso3="TKM", window="early", sex="ALL")
+      and NUMBERS["tkm_adjusted_ratio_all_causes"][0]()[0] < 1,
+      f"{Q} and {W}: TKM, all_causes; completeness falls, and the rate divided by completeness still falls")  # fmt: skip
 claim("eleven further causes", "",
       lambda: len(undiscussed_measures()) == 11 and len({r["measure"] for r in table(S)}) == 15
       and all(r["ratio_to_carinfonet"] != "" for r in rows(S, measure="HFAMDB_113")),

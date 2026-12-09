@@ -190,11 +190,13 @@ tjk_sdr_ext_latest,0.37,0.37,"sdr_ratios.csv: measure=HFAMDB_377, iso3=TJK, wind
 tjk_sdr_growth,1.17,1.170940170940171,"ratio of [posthoc_sdr_all_cause_periods.csv: iso3=TJK, period=latest; column ratio_to_who_euro] and [posthoc_sdr_all_cause_periods.csv: iso3=TJK, period=early; column ratio_to_who_euro]"
 tjk_sdr_ill_latest,4.01,4.015,"sdr_ratios.csv: measure=HFAMDB_782, iso3=TJK, window=latest; column ratio_to_who_euro"
 tjk_sdr_latest_years,2016-2017,'2016-2017',"posthoc_sdr_all_cause_periods.csv: iso3=TJK, period=latest; column years_used"
+tkm_adjusted_ratio_all_causes,0.74,0.7404863201892334,"ratio of [ratio of [section7_within.csv: iso3=TKM, sex=ALL, group=all_causes; column latest_rate] and [quality_by_window.csv: iso3=TKM, window=latest, sex=ALL; column completeness]] and [ratio of [section7_within.csv: iso3=TKM, sex=ALL, group=all_causes; column early_rate] and [quality_by_window.csv: iso3=TKM, window=early, sex=ALL; column completeness]]"
 tkm_between_all_causes,"29,686",29685.99,"section7_between.csv: iso3=TKM, sex=ALL, group=all_causes; column standardised_rate"
 tkm_between_ihd,"6,296",6295.58,"section7_between.csv: iso3=TKM, sex=ALL, group=ihd; column standardised_rate"
 tkm_between_other_circulatory,"3,586",3586.09,"section7_between.csv: iso3=TKM, sex=ALL, group=other_circulatory; column standardised_rate"
 tkm_between_suicide,115,114.97,"section7_between.csv: iso3=TKM, sex=ALL, group=suicide; column standardised_rate"
 tkm_between_transport,154,153.77,"section7_between.csv: iso3=TKM, sex=ALL, group=transport; column standardised_rate"
+tkm_early_completeness,0.95,0.9497,"quality_by_window.csv: iso3=TKM, window=early, sex=ALL; column completeness"
 tkm_early_share_infectious,15.4%,0.1536,"yll_who_ghe_by_window.csv: iso3=TKM, window=early, sex=ALL, group=infectious; column share_of_yll"
 tkm_early_share_respiratory,27.8%,0.2778,"yll_who_ghe_by_window.csv: iso3=TKM, window=early, sex=ALL, group=respiratory; column share_of_yll"
 tkm_gbd_all_early,1.01,1.006,"gbd_comparison.csv: iso3=TKM, window=early, group=all_causes; column ratio"
@@ -250,6 +252,7 @@ uzb_g_2022,5.0%,0.0496,"posthoc_nervous_system.csv: iso3=UZB, year=2022, sex=ALL
 uzb_gap,2006-2008,'2006-2008',quality_by_year.csv: years of UZB without a row between its first and last year
 uzb_gbd_all_latest,0.75,0.747,"gbd_comparison.csv: iso3=UZB, window=latest, group=all_causes; column ratio"
 uzb_gbd_large_latest,9,9.0,"gbd_disagreement_counts.csv: iso3=UZB, window=latest; column large_disagreements"
+uzb_gbd_latest_years,2020-2023,'2020-2023',"posthoc_benchmarks.csv: iso3=UZB, window=latest; column years"
 uzb_gbd_perinatal_latest,0.41,0.406,"gbd_comparison.csv: iso3=UZB, window=latest, group=perinatal; column ratio"
 uzb_i11_share_max,58%,0.5813,posthoc_uzbekistan_i11.csv: maximum over the ICD-10 years; column i11_share
 uzb_i11_share_min,32%,0.323,posthoc_uzbekistan_i11.csv: minimum over the ICD-10 years; column i11_share
