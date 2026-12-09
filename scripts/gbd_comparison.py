@@ -6,7 +6,7 @@ Our side is YLL with the GBD 2023 reference life table (scripts/pull_yll.py --gb
 YLL number, all ages, both sexes, from the two GBD Results exports found under GBD_DATA_FOLDER (docs/gbd-request.md
 says how to ask IHME for them). Without the exports or without the stored GBD-life-table answers the script stops
 with a message and leaves the tables in data/derived/ as they are. For each country, window and compared group the script writes our YLL, GBD's YLL with the signed sum
-of its interval bounds (indicative only), the ratio of ours to GBD's, each side's share of all-cause YLL and the
+of its interval bounds (indicative only; a subtracted cause widens the interval), the ratio of ours to GBD's, each side's share of all-cause YLL and the
 difference between the shares, and flags a ratio below 0.67 or above 1.5 as a large disagreement. A second file
 gives the Spearman rank correlation of the compared groups per country and window; a group with no YLL in either
 source (COVID-19 in the early window) carries no ranking information and is left out of it.

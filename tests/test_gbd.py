@@ -19,8 +19,12 @@ def test_other_circulatory_is_cardiovascular_minus_its_two_named_children():
         ("KAZ", 2021, "Ischemic heart disease"): (4.0, 3.0, 5.0),
         ("KAZ", 2021, "Stroke"): (3.0, 2.0, 4.0),
     }
-    value, _, _ = group_value(numbers, "KAZ", [2020, 2021], "other_circulatory")
+    value, lower, upper = group_value(numbers, "KAZ", [2020, 2021], "other_circulatory")
     assert value == pytest.approx(33.0)
+    # a subtracted cause takes its upper bound off the lower sum, so the sums stay in order around the value
+    assert lower == pytest.approx((90 - 45 - 35) + (9 - 5 - 4))
+    assert upper == pytest.approx((110 - 35 - 25) + (11 - 3 - 2))
+    assert lower <= value <= upper
 
 
 def test_ranks_and_spearman():

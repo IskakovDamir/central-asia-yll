@@ -67,17 +67,19 @@ def load_gbd_numbers(gbd_dir: Path = GBD_DIR) -> dict[tuple[str, int, str], tupl
 
 
 def group_value(numbers: dict, iso3: str, years: list[int], group: str) -> tuple[float, float, float]:
-    """A compared group's GBD YLL summed over years: value, and the signed sums of the causes' bounds.
+    """A compared group's GBD YLL summed over years: value, and indicative lower and upper sums.
 
-    The bounds are only indicative: GBD's intervals do not add across causes or years.
+    A cause that is subtracted (other circulatory diseases are cardiovascular diseases minus ischaemic heart
+    disease and stroke) takes its upper bound off the lower sum and its lower bound off the upper sum, so the lower
+    sum never exceeds the upper sum. The sums are only indicative: GBD's intervals do not add across causes or years.
     """
     totals = defaultdict(float)
     for year in years:
         for sign, cause in MAPPING[group]:
             value, lower, upper = numbers[(iso3, year, cause)]
             totals["val"] += sign * value
-            totals["lower"] += sign * lower
-            totals["upper"] += sign * upper
+            totals["lower"] += lower if sign > 0 else -upper
+            totals["upper"] += upper if sign > 0 else -lower
     return totals["val"], totals["lower"], totals["upper"]
 
 
