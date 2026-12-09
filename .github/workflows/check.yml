@@ -23,3 +23,5 @@ jobs:
         run: uv run pytest -q
       - name: Write-up matches the tables
         run: uv run python scripts/render_writeup.py --check
+      - name: Writing rules of the public texts
+        run: uv run python scripts/check_text.py
