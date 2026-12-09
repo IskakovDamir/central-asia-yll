@@ -1,0 +1,11 @@
+iso3,window,years,completeness,completeness_usable,gbd_all_cause_ratio,gbd_ratio_usable,benchmarks_agree,gbd_ratio_minus_completeness
+KAZ,early,1991-1995,0.9014,True,0.976,True,True,+0.075
+KGZ,early,1991-1995,0.8162,True,0.873,True,True,+0.057
+TJK,early,1991-1995,0.6364,False,0.770,False,True,+0.134
+TKM,early,1991-1995,0.9497,True,1.006,True,True,+0.056
+UZB,early,1991-1995,0.8653,True,0.962,True,True,+0.097
+KAZ,latest,2020-2023,0.9681,True,1.017,True,True,+0.049
+KGZ,latest,2019-2023,0.7669,False,0.989,True,False,+0.222
+TJK,latest,2018-2022,0.7177,False,0.657,False,True,-0.061
+TKM,latest,2011-2015,0.8434,True,0.981,True,True,+0.138
+UZB,latest,2020-2023,0.8579,True,0.747,False,False,-0.111
