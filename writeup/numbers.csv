@@ -207,6 +207,8 @@ uzb_latest_share_ihd,19.0%,0.1902,"yll_who_ghe_by_window.csv: iso3=UZB, window=l
 uzb_latest_share_other_circulatory,21.9%,0.2188,"yll_who_ghe_by_window.csv: iso3=UZB, window=latest, sex=ALL, group=other_circulatory; column share_of_yll"
 uzb_latest_share_respiratory,8.9%,0.0887,"yll_who_ghe_by_window.csv: iso3=UZB, window=latest, sex=ALL, group=respiratory; column share_of_yll"
 uzb_latest_years,2020-2024,'2020-2024',"quality_by_window.csv: iso3=UZB, window=latest, sex=ALL; column years"
+uzb_perinatal_2013,"3,291",3291.0,"yll_who_ghe_by_year.csv: iso3=UZB, year=2013, sex=ALL, group=perinatal; column deaths"
+uzb_perinatal_2015,"4,971",4971.0,"yll_who_ghe_by_year.csv: iso3=UZB, year=2015, sex=ALL, group=perinatal; column deaths"
 uzb_prepandemic_ratio_infectious,0.22,0.224,"section9_pre_pandemic_within.csv: iso3=UZB, sex=ALL, group=infectious; column rate_ratio"
 uzb_prepandemic_suicide_main,86,-86.13,"section9_differences.csv: sensitivity=pre_pandemic, kind=sign of rate change, iso3=UZB, sex=ALL, group=suicide; column main"
 uzb_prepandemic_suicide_sens,0.2,0.23,"section9_differences.csv: sensitivity=pre_pandemic, kind=sign of rate change, iso3=UZB, sex=ALL, group=suicide; column sensitivity_value"

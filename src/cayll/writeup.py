@@ -271,7 +271,9 @@ for c in C:
         for g in ("respiratory", "infectious", "ihd", "other_circulatory", "perinatal", "ill_defined", "all_other"):
             add(f"{k}_{w}_share_{g}", lambda c=c, w=w, g=g: one(Y, "share_of_yll", iso3=c, window=w, sex="ALL",
                                                                  group=g), pct)  # fmt: skip
-for c, year in (("KAZ", 2007), ("KAZ", 2008), ("KGZ", 2003), ("KGZ", 2004), ("TKM", 2006), ("TKM", 2015)):
+PERINATAL_YEARS = (("KAZ", 2007), ("KAZ", 2008), ("KGZ", 2003), ("KGZ", 2004), ("TKM", 2006), ("TKM", 2015),
+                   ("UZB", 2013), ("UZB", 2015))  # fmt: skip
+for c, year in PERINATAL_YEARS:
     add(f"{c.lower()}_perinatal_{year}", lambda c=c, y=year: one(YY, "deaths", iso3=c, year=str(y), sex="ALL",
                                                                  group="perinatal"), n0)  # fmt: skip
 
