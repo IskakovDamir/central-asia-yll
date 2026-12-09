@@ -14,7 +14,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DASHES = re.compile("[‒–—―]")
+DASHES = re.compile(f"[{chr(0x2012)}-{chr(0x2015)}]")  # figure dash, en dash, em dash, horizontal bar
 CONTRASTS = [
     re.compile(r"\bnot\b[^.;:()\n]{0,60}, but\b", re.IGNORECASE),
     re.compile(r"\b(?:isn't|is not|aren't|are not)\b[^.;\n]{0,60}, (?:it's|it is|they're|they are)\b", re.IGNORECASE),
