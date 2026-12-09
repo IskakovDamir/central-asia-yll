@@ -9,6 +9,7 @@ passed to the tool with their deaths of unspecified age (spread in proportion, a
 every term of a group reports it, the neonatal and postneonatal split of age 0. The GBD table is a local file that
 IHME does not allow to be redistributed; its path goes to the server as an environment variable, so it is not
 written into the public manifest. Answers are stored under data/raw/yll/<table>/ and listed in data/manifest.csv.
+The manifest records the arguments of each call, which here are the deaths by age of the group (data/README.md).
 A group without registered deaths gets no tool call; its YLL are zero.
 """
 

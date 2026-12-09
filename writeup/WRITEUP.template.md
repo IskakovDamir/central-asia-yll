@@ -49,7 +49,7 @@ GBD gives a second benchmark, which the plan did not use for its rule (post hoc)
 
 {{table_benchmarks}}
 
-Source for the GBD column: Institute for Health Metrics and Evaluation. Used with permission. All rights reserved.
+Source: Institute for Health Metrics and Evaluation. Used with permission. All rights reserved.
 
 The two benchmarks fall on the same side of 0.80 in {{bench_agree}} of the {{bench_total}} country-windows. They disagree for Kyrgyzstan's latest window, where registered deaths are {{kgz_bench_completeness_latest}} of the UN's estimate while registered YLL are {{kgz_gbd_all_latest}} of GBD's, and for Uzbekistan's latest window, where the figures are {{uzb_bench_completeness_latest}} and {{uzb_gbd_all_latest}}. The first benchmark counts deaths and the second weighs each death by age, and each rests on its own model, so this analysis does not choose between them. Kazakhstan and Turkmenistan pass both benchmarks in both windows, so their falls in the YLL rate hold under either. Uzbekistan's fall holds under the UN-based rule only. Kyrgyzstan's rates would be comparable under the GBD benchmark and are left out under the registered rule, and Tajikistan fails both in both windows.
 

@@ -2,6 +2,9 @@
 
 Results go to ``data/raw/`` (kept out of git because of the WHO Mortality Database terms) and each stored file is
 listed in ``data/manifest.csv`` (in git) with its SHA-256, so a number can be traced to the exact stored answer.
+The manifest also records the arguments of every call. For ``compute_years_of_life_lost`` these are the deaths by
+age that were passed to the tool, so the manifest itself holds data derived from the WHO Mortality Database
+(data/README.md).
 """
 
 from __future__ import annotations
