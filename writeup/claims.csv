@@ -1,0 +1,54 @@
+phrase_en,phrase_ru,tested_against,holds
+Circulatory disease takes the largest share of YLL in all five latest windows,болезни системы кровообращения отнимают больше всего лет жизни во всех пяти странах,"posthoc_shares_circulatory_combined.csv: rank 1, latest, sex=ALL",True
+In the latest windows circulatory disease comes first in every country,,"posthoc_shares_circulatory_combined.csv: rank 1, latest, sex=ALL",True
+"respiratory diseases led in Tajikistan, Turkmenistan and Uzbekistan, and circulatory disease led in Kazakhstan and Kyrgyzstan","в Таджикистане, Туркменистане и Узбекистане на первом месте были болезни органов дыхания, а в Казахстане и Кыргызстане болезни системы кровообращения","posthoc_shares_circulatory_combined.csv: rank 1, early, sex=ALL",True
+just ahead of respiratory diseases,,"posthoc_shares_circulatory_combined.csv: KGZ, early, rank 2",True
+The group in second place differs: the residual group in Kazakhstan,,"posthoc_shares_circulatory_combined.csv: rank 2, latest, sex=ALL",True
+"respiratory diseases are the largest single group in four of the five countries, and ischaemic heart disease is the largest in Kazakhstan",,"yll_who_ghe_by_window.csv: rank 1, early, sex=ALL",True
+the first place goes to ischaemic heart disease in Kyrgyzstan,,"yll_who_ghe_by_window.csv: ranks 1 and 2, latest, sex=ALL",True
+fell in the three countries whose registration meets the completeness rule in both windows,"снизился в трёх странах, где регистрация смертей достаточно полная в обоих периодах","section7_within.csv: all_causes, sex=ALL; columns rate_change_usable, rate_ratio",True
+Kyrgyzstan and Tajikistan fall below the 0.80 threshold,,"quality_by_window.csv: latest, sex=ALL; column completeness",True
+Three latest windows meet the completeness rule,,section7_between.csv: all_causes; column included,True
+below the rule for women,,"quality_by_window.csv: TKM, latest, by sex",True
+and no window reached that share,,quality_by_window.csv: column ill_defined_share,True
+Kazakhstan's latest window sits just below the 10% caveat line,,"quality_by_window.csv: KAZ, latest",True
+its yearly share peaked at,,"posthoc_death_shares_by_year.csv: KAZ, ill_defined, every year",True
+is most of the,,"posthoc_death_shares_by_year.csv: KAZ, circulatory, 2004, 2008, 2012 and 2024",True
+Kazakhstan's changes in eight cause groups are treated as unreliable,изменения в восьми группах причин у Казахстана считаются ненадёжными,"section7_within.csv: KAZ, sex=ALL; column unreliable_coding_change",True
+none of which shows a rise in nervous system codes of this size,,posthoc_nervous_system.csv: sex=ALL; column nervous_g00_g99_share,True
+It has no death under U07.1 or U07.2 in 2020-2024,нет ни одной смерти с кодами U07.1 и U07.2 за 2020-2024 годы,posthoc_covid_codes.csv: UZB; column covid_group,True
+Uzbekistan has no death under the COVID-19 codes in any year,,posthoc_covid_codes.csv: UZB; column covid_group,True
+Kyrgyzstan registered all of its COVID-19 deaths under U07.2,,"posthoc_covid_codes.csv: KGZ; columns u071, u072, covid_group",True
+has no death under U07 and none under B34 in 2019-2022,,"posthoc_covid_codes.csv: TJK; columns covid_group, coronavirus_code_at_most",True
+Tajikistan registered no death under the COVID-19 codes,,"gbd_comparison.csv: TJK, latest, covid",True
+All five countries had higher all-cause death rates than the WHO European Region in every period examined,"смертность от всех причин во всех пяти странах выше, чем в Европейском регионе ВОЗ, в каждом из рассмотренных периодов",posthoc_sdr_all_cause_periods.csv: column ratio_to_who_euro,True
+Every ratio in the table is above 1,,posthoc_sdr_all_cause_periods.csv: column ratio_to_who_euro,True
+the gap was wider than in 1991-1995 in Kazakhstan,"разрыв был больше, чем в 1991-1995 годах, в Казахстане","posthoc_sdr_all_cause_periods.csv: KAZ, KGZ and UZB; periods early and pre_pandemic",True
+Turkmenistan's series ends in 2013,Ряд Туркменистана заканчивается 2013 годом,posthoc_sdr_all_cause_periods.csv: TKM,True
+its two years also fall short of the three-year rule,,"posthoc_sdr_all_cause_periods.csv: TJK, latest",True
+agree on the total for three countries,,"gbd_comparison.csv: all_causes, latest; column ratio (within 0.05 of 1 for three countries, below 0.80 for two)",True
+They disagree for Kyrgyzstan's latest window,,posthoc_benchmarks.csv: column benchmarks_agree,True
+Kazakhstan and Turkmenistan pass both benchmarks in both windows,,posthoc_benchmarks.csv: KAZ and TKM,True
+Tajikistan fails both in both windows,,posthoc_benchmarks.csv: TJK,True
+Kyrgyzstan's rates would be comparable under the GBD benchmark,,posthoc_benchmarks.csv: KGZ,True
+Uzbekistan's fall holds under the UN-based rule only,,posthoc_benchmarks.csv: UZB,True
+"no ordering of Kazakhstan, Turkmenistan and Uzbekistan by all-cause YLL rate survives two post hoc checks",этот порядок неустойчив,"posthoc_between_sensitivity.csv: all_causes, four versions",True
+so the earlier lead of Turkmenistan came from comparing different periods,,"posthoc_between_sensitivity.csv: same_years, all_causes",True
+which reverses those two,,"posthoc_between_sensitivity.csv: latest, all_causes",True
+Kazakhstan has the highest rate of the three for transport injuries,,"posthoc_between_sensitivity.csv: transport and suicide, four versions",True
+Kazakhstan has the lowest rate of ischaemic heart disease,,"posthoc_between_sensitivity.csv: ihd, four versions",True
+Uzbekistan has the highest rate of other circulatory diseases,,"posthoc_between_sensitivity.csv: other_circulatory, four versions",True
+Every early window uses ICD-9 and every latest window ICD-10,,quality_by_window.csv: column icd_lists,True
+"In Kazakhstan the first category is the remainder of the nervous system chapter, which holds G93, followed by ill-defined causes",,"list1_ranking.csv: KAZ, sex=ALL",True
+Ischaemic heart diseases come first in the other four countries,,"list1_ranking.csv: sex=ALL, code 1067",True
+"Hypertensive diseases are second in Uzbekistan and fourth in Tajikistan and Turkmenistan, and ill-defined causes are second in Turkmenistan and third in Tajikistan",,"list1_ranking.csv: sex=ALL, codes 1066 and 1094",True
+is the largest category of other circulatory deaths in Uzbekistan in every ICD-10 year,,posthoc_uzbekistan_i11.csv: column largest_listed_category,True
+highest in Kazakhstan,,results_by_sex.csv: column men_to_women_rate_ratio,True
+Circulatory disease leads for both sexes in every latest window except for women in Kazakhstan,,results_by_sex.csv: latest; column leading_group,True
+(Tajikistan's latest window),,gbd_comparison_spearman.csv: column spearman,True
+in every country and window,,gbd_comparison.csv: other_circulatory,True
+reverses one usable change for both sexes,,"section9_differences.csv: pre_pandemic, sign of rate change, sex=ALL",True
+for Turkmenistan's men,,section9_rank_correlations.csv: ill_defined_spread; column spearman,True
+turns the fall in cerebrovascular YLL into a rise,снижение потерянных лет сменяется ростом,"section9_differences.csv: ill_defined_spread, TKM, cerebrovascular",True
+across the ten country-windows,,gbd_comparison_spearman.csv and results_by_sex.csv: number of rows,True
+and four of them include the COVID-19 pandemic,Четыре из пяти последних периодов включают пандемию COVID-19,quality_by_window.csv: latest; column years,True

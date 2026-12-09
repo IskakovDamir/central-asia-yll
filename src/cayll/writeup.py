@@ -1,0 +1,812 @@
+"""Where every number, table and counted claim of the write-up comes from.
+
+scripts/render_writeup.py fills the templates from this module and checks them:
+
+- NUMBERS gives the table, row and column of each placeholder such as {{kaz_latest_completeness}}, and how it is
+  printed. TABLES builds the tables of the text from the same files.
+- CLAIMS lists the sentences that count or rank ("in all five", "the largest", "none"), each with the exact phrase
+  that states it in a template and a test against the tables.
+- TYPED lists the forms of number that may be typed into a template by hand (a year that labels a value, a constant
+  of the plan, a code of a classification, a date, a figure from a cited paper). `typed_numbers` finds any other.
+"""
+
+from __future__ import annotations
+
+import csv
+import re
+from collections.abc import Callable
+from functools import cache
+
+from cayll.server import ROOT
+
+DERIVED = ROOT / "data" / "derived"
+DOCUMENTS = {  # language: (template, output)
+    "en": (ROOT / "writeup" / "WRITEUP.template.md", ROOT / "WRITEUP.md"),
+    "ru": (ROOT / "writeup" / "SUMMARY.ru.template.md", ROOT / "writeup" / "SUMMARY.ru.md"),
+}
+IHME_LINE = "Source: Institute for Health Metrics and Evaluation. Used with permission. All rights reserved."
+LANG = "en"  # language of the document being rendered; labels, tables and the number style follow it
+
+C = ["KAZ", "KGZ", "TJK", "TKM", "UZB"]
+COUNTRY = {
+    "en": dict(zip(C, ["Kazakhstan", "Kyrgyzstan", "Tajikistan", "Turkmenistan", "Uzbekistan"], strict=True)),
+    "ru": dict(zip(C, ["Казахстан", "Кыргызстан", "Таджикистан", "Туркменистан", "Узбекистан"], strict=True)),
+}
+GROUP = {
+    "en": {
+        "circulatory": "circulatory disease",
+        "respiratory": "respiratory diseases",
+        "all_other": "all other diseases (residual group)",
+        "ill_defined": "ill-defined causes",
+        "perinatal": "perinatal conditions",
+        "neoplasms": "neoplasms",
+        "other_external": "other external causes",
+        "infectious": "infectious and parasitic diseases",
+    },
+    "ru": {
+        "circulatory": "болезни системы кровообращения",
+        "respiratory": "болезни органов дыхания",
+        "all_other": "прочие болезни (остаточная группа)",
+        "ill_defined": "неуточнённые причины",
+        "perinatal": "перинатальные состояния",
+        "neoplasms": "новообразования",
+        "other_external": "прочие внешние причины",
+        "infectious": "инфекционные и паразитарные болезни",
+    },
+}
+# Short names, in the author's words, for the List 1 categories that the text mentions (WHO's own table of names
+# stays in WHO's documentation, Table 8).
+LIST1 = {
+    "1061": "remainder of nervous system diseases",
+    "1066": "hypertensive diseases",
+    "1067": "ischaemic heart diseases",
+    "1068": "other heart diseases",
+    "1069": "cerebrovascular diseases",
+    "1080": "diseases of the liver",
+    "1092": "perinatal conditions",
+    "1094": "ill-defined causes",
+}
+
+
+@cache
+def table(name: str) -> tuple[dict[str, str], ...]:
+    with (DERIVED / name).open(newline="") as handle:
+        return tuple(csv.DictReader(handle))
+
+
+def rows(name: str, **where: str) -> list[dict[str, str]]:
+    return [r for r in table(name) if all(r[k] == v for k, v in where.items())]
+
+
+def cell(name: str, column: str, **where: str) -> str:
+    found = rows(name, **where)
+    if len(found) != 1:
+        raise ValueError(f"{name} {where}: {len(found)} rows, expected 1")
+    return found[0][column]
+
+
+def source(name: str, column: str, **where: str) -> str:
+    return f"{name}: {', '.join(f'{k}={v}' for k, v in where.items())}; column {column}"
+
+
+def one(name: str, column: str, **where: str) -> tuple[float, str]:
+    return float(cell(name, column, **where)), source(name, column, **where)
+
+
+def text(name: str, column: str, **where: str) -> tuple[str, str]:
+    return cell(name, column, **where), source(name, column, **where)
+
+
+def agg(name: str, column: str, func: Callable, label: str, where: Callable) -> tuple[float, str]:
+    values = [float(r[column]) for r in table(name) if where(r) and r[column] != ""]
+    return func(values), f"{name}: {label}; column {column}"
+
+
+def pct(v: float, digits: int = 1) -> str:
+    return f"{v * 100:.{digits}f}%"
+
+
+def points(v: float) -> str:
+    return f"{v * 100:.1f}"
+
+
+def r2(v: float) -> str:
+    return f"{v:.2f}"
+
+
+def r3(v: float) -> str:
+    return f"{v:.3f}"
+
+
+def n0(v: float) -> str:
+    return f"{v:,.0f}"
+
+
+def n0abs(v: float) -> str:
+    return f"{abs(v):,.0f}"
+
+
+def n1(v: float) -> str:
+    return f"{v:,.1f}"
+
+
+def group_label(code: str) -> str:
+    return GROUP[LANG][code]
+
+
+def style(value: str) -> str:
+    """Russian number style in the Russian document: a space between thousands and a decimal comma."""
+    if LANG != "ru" or not re.fullmatch(r"-?[\d,]+(\.\d+)?%?", value):
+        return value
+    return value.replace(",", "\u00a0").replace(".", ",")
+
+
+NUMBERS: dict[str, tuple[Callable[[], tuple[float | str, str]], Callable[[float | str], str]]] = {}
+
+
+def add(key: str, getter: Callable[[], tuple[float | str, str]], fmt: Callable = str) -> None:
+    NUMBERS[key] = (getter, fmt)
+
+
+def subtract(a: float, b: float) -> float:
+    return a - b
+
+
+def divide(a: float, b: float) -> float:
+    return a / b
+
+
+def both(a: Callable, b: Callable, func: Callable[[float, float], float], label: str) -> Callable:
+    """A number computed from two table values, with both sources."""
+    return lambda: (func(a()[0], b()[0]), f"{label} of [{a()[1]}] and [{b()[1]}]")
+
+
+# --- years with data and windows -------------------------------------------------------------------------------
+Q, QY = "quality_by_window.csv", "quality_by_year.csv"
+
+
+def years_of(iso3: str) -> list[int]:
+    return sorted(int(r["year"]) for r in rows(QY, iso3=iso3, sex="ALL"))
+
+
+def gap(iso3: str) -> tuple[str, str]:
+    years = years_of(iso3)
+    missing = [y for y in range(years[0], years[-1] + 1) if y not in years]
+    return f"{missing[0]}-{missing[-1]}", f"{QY}: years of {iso3} without a row between its first and last year"
+
+
+def lag(func: Callable) -> tuple[float, str]:
+    last = {c: years_of(c)[-1] for c in C}
+    value = func(last[c] - last["TKM"] for c in C if c != "TKM")
+    return float(value), f"{QY}: {func.__name__} over the other countries of their last year minus Turkmenistan's"
+
+
+add("first_year", lambda: (str(min(years_of(c)[0] for c in C)), f"{QY}: first year with data"))
+add("last_year", lambda: (str(max(years_of(c)[-1] for c in C)), f"{QY}: last year with data"))
+add("tjk_gap", lambda: gap("TJK"))
+add("uzb_gap", lambda: gap("UZB"))
+add("tkm_last_year", lambda: (str(years_of("TKM")[-1]), f"{QY}: last year of TKM"))
+add("tkm_lag_min", lambda: lag(min), n0)
+add("tkm_lag_max", lambda: lag(max), n0)
+add("early_years", lambda: text(Q, "years", iso3="KAZ", window="early", sex="ALL"))
+for c in C:
+    k = c.lower()
+    for w in ("early", "latest"):
+        add(f"{k}_{w}_years", lambda c=c, w=w: text(Q, "years", iso3=c, window=w, sex="ALL"))
+        add(f"{k}_{w}_completeness", lambda c=c, w=w: one(Q, "completeness", iso3=c, window=w, sex="ALL"), r2)
+        add(f"{k}_{w}_illdef", lambda c=c, w=w: one(Q, "ill_defined_share", iso3=c, window=w, sex="ALL"), pct)
+add("kaz_pre_pandemic_years", lambda: text(Q, "years", iso3="KAZ", window="pre_pandemic", sex="ALL"))
+add("tjk_pre_pandemic_years", lambda: text(Q, "years", iso3="TJK", window="pre_pandemic", sex="ALL"))
+add("tkm_latest_completeness_female", lambda: one(Q, "completeness", iso3="TKM", window="latest", sex="FEMALE"), r2)
+add("tkm_latest_completeness_male", lambda: one(Q, "completeness", iso3="TKM", window="latest", sex="MALE"), r2)
+add("max_unspecified", lambda: agg(Q, "unspecified_age_share", max, "maximum over all windows, sex=ALL",
+                                   lambda r: r["sex"] == "ALL"), pct)  # fmt: skip
+add("kgz_2008_completeness", lambda: one(QY, "completeness", iso3="KGZ", year="2008", sex="ALL"), r2)
+add("kgz_2023_completeness", lambda: one(QY, "completeness", iso3="KGZ", year="2023", sex="ALL"), r2)
+add("kgz_2019_registered", lambda: one(QY, "registered_deaths", iso3="KGZ", year="2019", sex="ALL"), n0)
+add("kgz_2019_wpp", lambda: one(QY, "wpp_deaths", iso3="KGZ", year="2019", sex="ALL"), n0)
+
+# --- Kazakhstan's coding shifts --------------------------------------------------------------------------------
+N, DS = "posthoc_nervous_system.csv", "posthoc_death_shares_by_year.csv"
+
+
+def share(group: str, year: int) -> Callable:
+    """Kazakhstan's share of registered deaths in a group and year, from the counts so that it is rounded once."""
+    return both(
+        lambda: one(DS, "deaths", iso3="KAZ", year=str(year), group=group),
+        lambda: one(DS, "deaths", iso3="KAZ", year=str(year), group="all_causes"),
+        divide,
+        "ratio",
+    )
+
+
+for label, group in (("circ", "circulatory"), ("illdef", "ill_defined"), ("resp", "respiratory"),
+                     ("dig", "digestive"), ("diab", "diabetes"), ("other", "all_other")):  # fmt: skip
+    for year in (2004, 2008, 2012, 2013, 2024):
+        add(f"kaz_{label}_{year}", share(group, year), pct)
+
+
+def uzb_pandemic(r: dict[str, str]) -> bool:
+    return r["iso3"] == "UZB" and r["year"] >= "2020"
+
+
+add("kaz_circ_fall_2008_2012", both(share("circulatory", 2008), share("circulatory", 2012), subtract, "difference"),
+    points)  # fmt: skip
+add("kaz_circ_fall_2004_2024", both(share("circulatory", 2004), share("circulatory", 2024), subtract, "difference"),
+    points)  # fmt: skip
+for year in (2004, 2008, 2012, 2024):
+    add(f"kaz_g_{year}", lambda y=year: one(N, "nervous_g00_g99_share", iso3="KAZ", year=str(y), sex="ALL"), pct)
+add("kaz_g93_2013", lambda: one(N, "g93_share", iso3="KAZ", year="2013", sex="ALL"), pct)
+add("kaz_g93_2024", lambda: one(N, "g93_share", iso3="KAZ", year="2024", sex="ALL"), pct)
+add("kaz_g93_deaths_2024", lambda: one(N, "g93", iso3="KAZ", year="2024", sex="ALL"), n0)
+add("others_g_max", lambda: agg(N, "nervous_g00_g99_share", max, "maximum over KGZ, TJK, TKM and UZB, sex=ALL, "
+                                "leaving out UZB 2022", lambda r: r["sex"] == "ALL" and r["iso3"] != "KAZ"
+                                and not (r["iso3"] == "UZB" and r["year"] == "2022")), pct)  # fmt: skip
+add("uzb_g_2022", lambda: one(N, "nervous_g00_g99_share", iso3="UZB", year="2022", sex="ALL"), pct)
+
+# --- COVID-19 codes --------------------------------------------------------------------------------------------
+CV = "posthoc_covid_codes.csv"
+for year in (2020, 2021, 2022):
+    add(f"uzb_b342_{year}", lambda y=year: one(CV, "coronavirus_code_deaths", iso3="UZB", year=str(y)), n0)
+add("kaz_b342_2020", lambda: one(CV, "coronavirus_code_deaths", iso3="KAZ", year="2020"), n0)
+add("kaz_u07_2020", lambda: one(CV, "covid_group", iso3="KAZ", year="2020"), n0)
+add("uzb_b34_2019_bound", lambda: one(CV, "coronavirus_code_at_most", iso3="UZB", year="2019"), n0)
+add("kaz_b342_other_max", lambda: agg(CV, "coronavirus_code_at_most", max, "maximum over KAZ, years other than 2020",
+                                      lambda r: r["iso3"] == "KAZ" and r["year"] != "2020"), n0)  # fmt: skip
+add("uzb_b342_total", lambda: agg(CV, "coronavirus_code_deaths", sum, "sum over UZB, 2020-2024", uzb_pandemic), n0)
+add("uzb_b342_share_of_infectious", both(
+    lambda: agg(CV, "coronavirus_code_deaths", sum, "sum over UZB, 2020-2024", uzb_pandemic),
+    lambda: agg(CV, "infectious", sum, "sum over UZB, 2020-2024", uzb_pandemic), lambda a, b: a / b, "ratio"),
+    lambda v: pct(v, 0))  # fmt: skip
+
+# --- YLL shares, changes between the windows, between countries ----------------------------------------------------
+Y, YC, YY = "yll_who_ghe_by_window.csv", "posthoc_shares_circulatory_combined.csv", "yll_who_ghe_by_year.csv"
+for c in C:
+    k = c.lower()
+    for w in ("early", "latest"):
+        add(f"{k}_{w}_ypd", lambda c=c, w=w: one(Y, "yll_per_death", iso3=c, window=w, sex="ALL",
+                                                group="all_causes"), n1)  # fmt: skip
+        add(f"{k}_{w}_share_circulatory", lambda c=c, w=w: one(YC, "share_of_yll", iso3=c, window=w, sex="ALL",
+                                                               group="circulatory"), pct)  # fmt: skip
+        for g in ("respiratory", "infectious", "ihd", "other_circulatory", "perinatal", "ill_defined", "all_other"):
+            add(f"{k}_{w}_share_{g}", lambda c=c, w=w, g=g: one(Y, "share_of_yll", iso3=c, window=w, sex="ALL",
+                                                                 group=g), pct)  # fmt: skip
+for c, year in (("KAZ", 2007), ("KAZ", 2008), ("KGZ", 2003), ("KGZ", 2004), ("TKM", 2006), ("TKM", 2015)):
+    add(f"{c.lower()}_perinatal_{year}", lambda c=c, y=year: one(YY, "deaths", iso3=c, year=str(y), sex="ALL",
+                                                                 group="perinatal"), n0)  # fmt: skip
+
+W, WC = "section7_within.csv", "posthoc_circulatory_combined_change.csv"
+for c in C:
+    for g in ("all_causes", "respiratory", "infectious", "ihd", "other_circulatory", "perinatal", "neoplasms",
+              "digestive", "diabetes"):  # fmt: skip
+        add(f"{c.lower()}_ratio_{g}", lambda c=c, g=g: one(W, "rate_ratio", iso3=c, sex="ALL", group=g), r2)
+    add(f"{c.lower()}_ratio_circulatory", lambda c=c: one(WC, "rate_ratio", iso3=c, sex="ALL", group="circulatory"), r2)
+add("uzb_ratio_ihd_and_other", lambda: one(WC, "rate_ratio", iso3="UZB", sex="ALL",
+                                           group="ihd_and_other_circulatory"), r2)  # fmt: skip
+add("uzb_prepandemic_ratio_infectious", lambda: one("section9_pre_pandemic_within.csv", "rate_ratio", iso3="UZB",
+                                                    sex="ALL", group="infectious"), r2)  # fmt: skip
+I11 = "posthoc_uzbekistan_i11.csv"
+add("uzb_i11_share_min", lambda: agg(I11, "i11_share", min, "minimum over the ICD-10 years", lambda r: True),
+    lambda v: pct(v, 0))  # fmt: skip
+add("uzb_i11_share_max", lambda: agg(I11, "i11_share", max, "maximum over the ICD-10 years", lambda r: True),
+    lambda v: pct(v, 0))  # fmt: skip
+SX = "results_by_sex.csv"
+add("sex_ratio_min", lambda: agg(SX, "men_to_women_rate_ratio", min, "minimum over countries and windows",
+                                 lambda r: True), r2)  # fmt: skip
+add("sex_ratio_max", lambda: agg(SX, "men_to_women_rate_ratio", max, "maximum over countries and windows",
+                                 lambda r: True), r2)  # fmt: skip
+
+B, BS = "section7_between.csv", "posthoc_between_sensitivity.csv"
+for c in ("KAZ", "TKM", "UZB"):
+    k = c.lower()
+    for g in ("all_causes", "ihd", "transport", "suicide", "other_circulatory"):
+        add(f"{k}_between_{g}", lambda c=c, g=g: one(B, "standardised_rate", iso3=c, sex="ALL", group=g), n0)
+    add(f"{k}_same_all_causes", lambda c=c: one(BS, "standardised_rate", variant="same_years", iso3=c,
+                                                group="all_causes"), n0)  # fmt: skip
+    add(f"{k}_adjusted_all_causes", lambda c=c: one(BS, "adjusted_rate", variant="latest", iso3=c,
+                                                    group="all_causes"), n0)  # fmt: skip
+
+# --- regional comparison ---------------------------------------------------------------------------------------
+S, SP = "sdr_ratios.csv", "posthoc_sdr_all_cause_periods.csv"
+for c in C:
+    k = c.lower()
+    for m, label in (("HFAMDB_113", "all"), ("HFAMDB_275", "circ"), ("HFAMDB_377", "ext"), ("HFAMDB_782", "ill")):
+        for w in ("early", "latest"):
+            add(f"{k}_sdr_{label}_{w}", lambda c=c, w=w, m=m: one(S, "ratio_to_who_euro", measure=m, iso3=c,
+                                                                  window=w), r2)  # fmt: skip
+    for period, label in (("pre_pandemic", "pre"), ("pandemic", "pandemic"), ("after_pandemic", "after")):
+        add(f"{k}_sdr_all_{label}", lambda c=c, p=period: one(SP, "ratio_to_who_euro", iso3=c, period=p), r2)
+    for period, label in (("early", "early"), ("pre_pandemic", "pre"), ("latest", "latest")):
+        add(f"{k}_sdr_completeness_{label}", lambda c=c, p=period: one(SP, "completeness", iso3=c, period=p), r2)
+add("tjk_sdr_growth", both(lambda: one(SP, "ratio_to_who_euro", iso3="TJK", period="latest"),
+                           lambda: one(SP, "ratio_to_who_euro", iso3="TJK", period="early"), divide, "ratio"), r2)  # fmt: skip
+add("tjk_completeness_growth", both(lambda: one(SP, "completeness", iso3="TJK", period="latest"),
+                                    lambda: one(SP, "completeness", iso3="TJK", period="early"), divide, "ratio"), r2)  # fmt: skip
+
+# --- GBD comparison and the two benchmarks ---------------------------------------------------------------------
+G, GS, GD, BM = (
+    "gbd_comparison.csv",
+    "gbd_comparison_spearman.csv",
+    "gbd_disagreement_counts.csv",
+    "posthoc_benchmarks.csv",
+)
+for c in C:
+    k = c.lower()
+    for w in ("early", "latest"):
+        add(f"{k}_gbd_all_{w}", lambda c=c, w=w: one(G, "ratio", iso3=c, window=w, group="all_causes"), r2)
+        add(f"{k}_bench_completeness_{w}", lambda c=c, w=w: one(BM, "completeness", iso3=c, window=w), r2)
+        add(f"{k}_gbd_large_{w}", lambda c=c, w=w: one(GD, "large_disagreements", iso3=c, window=w), n0)
+add("gbd_rho_min", lambda: agg(GS, "spearman", min, "minimum over countries and windows", lambda r: True), r2)
+add("gbd_rho_max", lambda: agg(GS, "spearman", max, "maximum over countries and windows", lambda r: True), r2)
+add("gbd_othercirc_min", lambda: agg(G, "ratio", min, "minimum over group=other_circulatory",
+                                     lambda r: r["group"] == "other_circulatory"), r2)  # fmt: skip
+add("gbd_othercirc_max", lambda: agg(G, "ratio", max, "maximum over group=other_circulatory",
+                                     lambda r: r["group"] == "other_circulatory"), r2)  # fmt: skip
+add("kaz_gbd_ihd_latest", lambda: one(G, "ratio", iso3="KAZ", window="latest", group="ihd"), r2)
+add("kaz_gbd_covid_latest", lambda: one(G, "ratio", iso3="KAZ", window="latest", group="covid"), r2)
+add("kgz_gbd_covid_latest", lambda: one(G, "ratio", iso3="KGZ", window="latest", group="covid"), r2)
+add("tjk_gbd_perinatal_latest", lambda: one(G, "ratio", iso3="TJK", window="latest", group="perinatal"), r2)
+add("uzb_gbd_perinatal_latest", lambda: one(G, "ratio", iso3="UZB", window="latest", group="perinatal"), r2)
+add("gbd_compared", lambda: one(GD, "groups_compared", iso3="ALL"), n0)
+add("gbd_large", lambda: one(GD, "large_disagreements", iso3="ALL"), n0)
+add("gbd_below", lambda: one(GD, "below_0_67", iso3="ALL"), n0)
+add("gbd_above", lambda: one(GD, "above_1_5", iso3="ALL"), n0)
+add("gbd_groups_mapped", lambda: (float(len({r["group"] for r in table(G)} - {"all_causes"})),
+                                  f"{G}: number of distinct groups other than all_causes"), n0)  # fmt: skip
+add("n_groups", lambda: (float(len({r["group"] for r in table(Y)} - {"all_causes"})),
+                         f"{Y}: number of distinct groups other than all_causes"), n0)  # fmt: skip
+add("bench_total", lambda: (float(len(table(BM))), f"{BM}: number of rows"), n0)
+add("bench_agree", lambda: (float(len(rows(BM, benchmarks_agree="True"))), f"{BM}: rows with benchmarks_agree"), n0)
+
+# --- sensitivity analyses --------------------------------------------------------------------------------------
+R, D = "section9_rank_correlations.csv", "section9_differences.csv"
+for name in ("gbd_life_table", "pre_pandemic", "ill_defined_spread"):
+    add(f"rho_{name}_min", lambda name=name: agg(R, "spearman", min, f"minimum over sensitivity={name}",
+                                                 lambda r: r["sensitivity"] == name), r3)  # fmt: skip
+add("tkm_spread_cereb_main", lambda: one(D, "main", sensitivity="ill_defined_spread", kind="sign of rate change",
+                                         iso3="TKM", sex="ALL", group="cerebrovascular"), n0abs)  # fmt: skip
+add("tkm_spread_cereb_sens", lambda: one(D, "sensitivity_value", sensitivity="ill_defined_spread",
+                                         kind="sign of rate change", iso3="TKM", sex="ALL",
+                                         group="cerebrovascular"), n0)  # fmt: skip
+add("uzb_prepandemic_suicide_main", lambda: one(D, "main", sensitivity="pre_pandemic", kind="sign of rate change",
+                                                iso3="UZB", sex="ALL", group="suicide"), n0abs)  # fmt: skip
+add("uzb_prepandemic_suicide_sens", lambda: one(D, "sensitivity_value", sensitivity="pre_pandemic",
+                                                kind="sign of rate change", iso3="UZB", sex="ALL",
+                                                group="suicide"), n1)  # fmt: skip
+
+# --- records ---------------------------------------------------------------------------------------------------
+ST, SRC = "standard_population_check.csv", "sources.csv"
+add("std_country_years", lambda: one(ST, "country_years", standard="ESP 1976"), n0)
+add("std_1976_gap", lambda: one(ST, "median_absolute", standard="ESP 1976"), pct)
+add("std_2013_gap", lambda: one(ST, "median_absolute", standard="ESP 2013"), pct)
+
+
+@cache
+def manifest() -> tuple[dict[str, str], ...]:
+    csv.field_size_limit(10**8)
+    with (ROOT / "data" / "manifest.csv").open(newline="") as handle:
+        return tuple({"tool": r["tool"], "retrieved_at": r["retrieved_at"]} for r in csv.DictReader(handle))
+
+
+def who_files_date() -> tuple[str, str]:
+    dates = {r["last_modified_or_updated"][5:16] for r in rows(SRC, source="WHO Mortality Database")}
+    (date,) = dates  # every file carries the same Last-Modified date
+    day, month, year = date.split()
+    months = {"Sep": "September"}
+    return f"{int(day)} {months[month]} {year}", f"{SRC}: Last-Modified date of the WHO Mortality Database files"
+
+
+add("manifest_rows", lambda: (float(len(manifest())), "data/manifest.csv: number of rows (stored answers)"), n0)
+add("manifest_yll_rows", lambda: (float(sum(r["tool"] == "compute_years_of_life_lost" for r in manifest())),
+                                  "data/manifest.csv: rows with tool=compute_years_of_life_lost"), n0)  # fmt: skip
+add("first_retrieved", lambda: (min(r["retrieved_at"] for r in manifest())[11:16],
+                                "data/manifest.csv: earliest retrieved_at (UTC)"))  # fmt: skip
+add("icd9_downloaded", lambda: (cell(SRC, "downloaded_at", item="morticd09.zip")[11:16],
+                                f"{SRC}: item=morticd09.zip; column downloaded_at (UTC)"))  # fmt: skip
+add("who_files", lambda: (float(len(rows(SRC, source="WHO Mortality Database"))),
+                          f"{SRC}: number of WHO Mortality Database files"), n0)  # fmt: skip
+add("who_files_date", who_files_date)
+
+
+# --- tables of the text ----------------------------------------------------------------------------------------
+def markdown(header: list[str], body: list[list[str]]) -> str:
+    lines = [header, ["---"] * len(header), *body]
+    return "\n".join("| " + " | ".join(line) + " |" for line in lines)
+
+
+def fmt(value: str, how: Callable[[float], str]) -> str:
+    return style(how(float(value)))
+
+
+def table_results() -> tuple[str, str]:
+    """The table at the top: one column per country."""
+    labels = {
+        "en": ["Latest window", "Registered deaths as a share of the UN's estimate, latest window",
+               "Registered YLL as a share of GBD's estimate, latest window",
+               "Largest cause group by YLL in 1991-1995, circulatory disease as one group",
+               "Largest cause group by YLL in the latest window",
+               "Age-standardised YLL rate, latest window as a share of 1991-1995",
+               "All-cause death rate relative to the WHO European Region, 1991-1995",
+               "The same in the last years before 2020", "Main caveat"],
+        "ru": ["Последний период", "Зарегистрированные смерти как доля оценки ООН, последний период",
+               "Потерянные годы по зарегистрированным смертям как доля оценки GBD, последний период",
+               "Крупнейшая группа причин по потерянным годам в 1991-1995 годах (болезни кровообращения одной группой)",
+               "Крупнейшая группа причин в последнем периоде",
+               "Стандартизованный показатель потерянных лет: последний период как доля уровня 1991-1995 годов",
+               "Смертность от всех причин относительно Европейского региона ВОЗ, 1991-1995 годы",
+               "То же в последние годы до 2020 года", "Главная оговорка"],
+    }[LANG]  # fmt: skip
+    caveats = {
+        "en": ["two shifts in coding move deaths between cause groups",
+               "registration below the completeness rule and falling",
+               "registration below the rule in both windows; years without data",
+               "no data after the latest window; many ill-defined causes",
+               "COVID-19 deaths registered under B34.2; the two benchmarks disagree"],
+        "ru": ["два сдвига в кодировании переносят смерти между группами причин",
+               "полнота регистрации ниже порога и снижается",
+               "полнота ниже порога в обоих периодах; есть годы без данных",
+               "нет данных после последнего периода; много неуточнённых причин",
+               "смерти от COVID-19 записаны под кодом B34.2; два ориентира расходятся"],
+    }[LANG]  # fmt: skip
+    not_compared = {"en": "not compared", "ru": "не сравнивается"}[LANG]
+
+    def leader(c: str, window: str) -> str:
+        first = cell(YC, "group", iso3=c, window=window, sex="ALL", rank="1")
+        return f"{group_label(first)}, {fmt(cell(YC, 'share_of_yll', iso3=c, window=window, sex='ALL', rank='1'), pct)}"
+
+    def change(c: str) -> str:
+        usable = cell(W, "rate_change_usable", iso3=c, sex="ALL", group="all_causes") == "True"
+        return fmt(cell(W, "rate_ratio", iso3=c, sex="ALL", group="all_causes"), r2) if usable else not_compared
+
+    def before_2020(c: str) -> str:
+        period = "pre_pandemic" if rows(SP, iso3=c, period="pre_pandemic") else "latest"
+        years = cell(SP, "years_used", iso3=c, period=period).split()
+        return f"{fmt(cell(SP, 'ratio_to_who_euro', iso3=c, period=period), r2)} ({years[0]}-{years[-1]})"
+
+    body = [
+        [cell(Q, "years", iso3=c, window="latest", sex="ALL") for c in C],
+        [fmt(cell(Q, "completeness", iso3=c, window="latest", sex="ALL"), r2) for c in C],
+        [fmt(cell(G, "ratio", iso3=c, window="latest", group="all_causes"), r2) for c in C],
+        [leader(c, "early") for c in C],
+        [leader(c, "latest") for c in C],
+        [change(c) for c in C],
+        [fmt(cell(SP, "ratio_to_who_euro", iso3=c, period="early"), r2) for c in C],
+        [before_2020(c) for c in C],
+        caveats,
+    ]
+    out = markdown(["", *COUNTRY[LANG].values()], [[label, *line] for label, line in zip(labels, body, strict=True)])
+    used = f"{Q}, {G} (all_causes), {YC} (rank 1), {W} (all_causes), {SP}; sex=ALL"
+    return f"{out}\n\n{IHME_LINE}", used
+
+
+def table_benchmarks() -> tuple[str, str]:
+    header = ["Country", "Window", "Years compared", "Registered deaths / UN estimate",
+              "Registered YLL / GBD YLL", "Same side of 0.80"]  # fmt: skip
+    body = [
+        [COUNTRY[LANG][r["iso3"]], r["window"], r["years"], fmt(r["completeness"], r2),
+         fmt(r["gbd_all_cause_ratio"], r2), "yes" if r["benchmarks_agree"] == "True" else "no"]
+        for r in table(BM)
+    ]  # fmt: skip
+    return markdown(header, body), f"{BM}: every row; columns completeness, gbd_all_cause_ratio, benchmarks_agree"
+
+
+def table_covid_codes() -> tuple[str, str]:
+    shown = ("KAZ", "KGZ", "UZB")
+    header = ["Year"]
+    for c in shown:
+        header += [f"{COUNTRY[LANG][c]}: U07.1 and U07.2", f"{COUNTRY[LANG][c]}: B34.2"]
+    body = []
+    for year in sorted({r["year"] for r in table(CV)}):
+        line = [year]
+        for c in shown:
+            found = rows(CV, iso3=c, year=year)
+            if not found:
+                line += ["no data", "no data"]
+                continue
+            r = found[0]
+            bound = fmt(r["coronavirus_code_at_most"], n0)
+            code = bound if r["coronavirus_code_deaths"] or bound == "0" else f"at most {bound}"
+            line += [fmt(r["covid_group"], n0), code + (" (B34)" if r["coronavirus_code"] == "B34" else "")]
+        body.append(line)
+    return markdown(header, body), f"{CV}: columns covid_group, coronavirus_code_deaths, coronavirus_code_at_most"
+
+
+def table_sdr_periods() -> tuple[str, str]:
+    periods = [("early", "1991-1995"), ("pre_pandemic", "2015-2019"), ("pandemic", "2020-2021"),
+               ("after_pandemic", "2022"), ("latest", "Latest window of the plan")]  # fmt: skip
+    body = []
+    for c in C:
+        line = [COUNTRY[LANG][c]]
+        for period, label in periods:
+            found = rows(SP, iso3=c, period=period)
+            if not found:
+                line.append("no data")
+                continue
+            r = found[0]
+            years = r["years_used"].split()
+            span = years[0] if len(years) == 1 else f"{years[0]}-{years[-1]}"
+            note = "" if span == label else f", {span}"
+            line.append(f"{fmt(r['ratio_to_who_euro'], r2)} ({fmt(r['completeness'], r2)}){note}")
+        body.append(line)
+    return markdown(["Country", *(label for _, label in periods)], body), (
+        f"{SP}: every row; columns ratio_to_who_euro, completeness, years_used")  # fmt: skip
+
+
+def table_by_sex() -> tuple[str, str]:
+    header = ["Country", "Window", "Completeness, men", "Completeness, women", "YLL rate, men", "YLL rate, women",
+              "Men to women", "Largest group, men", "Largest group, women"]  # fmt: skip
+    body = []
+    for c in C:
+        for window in ("early", "latest"):
+            m, f = (rows(SX, iso3=c, window=window, sex=s)[0] for s in ("MALE", "FEMALE"))
+            body.append([COUNTRY[LANG][c], m["years"], fmt(m["completeness"], r3), fmt(f["completeness"], r3),
+                         fmt(m["standardised_rate"], n0), fmt(f["standardised_rate"], n0),
+                         fmt(m["men_to_women_rate_ratio"], r2),
+                         f"{group_label(m['leading_group'])}, {fmt(m['leading_share'], pct)}",
+                         f"{group_label(f['leading_group'])}, {fmt(f['leading_share'], pct)}"])  # fmt: skip
+    return markdown(header, body), f"{SX}: every row"
+
+
+def table_list1_top() -> tuple[str, str]:
+    L1 = "list1_ranking.csv"
+    body = []
+    for c in C:
+        line = [f"{COUNTRY[LANG][c]}, {cell(Q, 'years', iso3=c, window='latest', sex='ALL')}"]
+        for rank in "1234":
+            r = rows(L1, iso3=c, sex="ALL", rank=rank)[0]
+            line.append(f"{LIST1[r['code']]} ({r['icd10']}), {fmt(r['share_of_deaths'], pct)}")
+        body.append(line)
+    return markdown(["Country and window", "First", "Second", "Third", "Fourth"], body), (
+        f"{L1}: sex=ALL, ranks 1 to 4; columns code, icd10, share_of_deaths")  # fmt: skip
+
+
+TABLES = {
+    "table_results": table_results,
+    "table_benchmarks": table_benchmarks,
+    "table_covid_codes": table_covid_codes,
+    "table_sdr_periods": table_sdr_periods,
+    "table_by_sex": table_by_sex,
+    "table_list1_top": table_list1_top,
+}
+
+# --- claims that count or rank ---------------------------------------------------------------------------------
+CLAIMS: list[tuple[str, str, Callable[[], bool], str]] = []
+
+
+def claim(en: str, ru: str, test: Callable[[], bool], where: str) -> None:
+    """A statement of the text (its exact phrase in each template, "" where a document does not make it)."""
+    CLAIMS.append((en, ru, test, where))
+
+
+def first(c: str, window: str, name: str = YC, sex: str = "ALL", rank: str = "1") -> str:
+    """The group at a rank: YC ranks with circulatory disease as one group, Y ranks the groups one by one."""
+    return cell(name, "group", iso3=c, window=window, sex=sex, rank=rank)
+
+
+def value(name: str, column: str, **where: str) -> float:
+    return float(cell(name, column, **where))
+
+
+def orders(group: str) -> set[tuple[str, ...]]:
+    """The order of Kazakhstan, Turkmenistan and Uzbekistan by rate in the four versions of the comparison."""
+    found = set()
+    for variant in ("latest", "same_years"):
+        for column in ("standardised_rate", "adjusted_rate"):
+            rate = {c: value(BS, column, variant=variant, iso3=c, group=group) for c in ("KAZ", "TKM", "UZB")}
+            found.add(tuple(sorted(rate, key=lambda c: -rate[c])))
+    return found
+
+
+def list1_rank(c: str, code: str) -> str:
+    return cell("list1_ranking.csv", "rank", iso3=c, sex="ALL", code=code)
+
+
+EARLY_LEADERS = {"KAZ": "circulatory", "KGZ": "circulatory", "TJK": "respiratory", "TKM": "respiratory",
+                 "UZB": "respiratory"}  # fmt: skip
+claim("Circulatory disease takes the largest share of YLL in all five latest windows",
+      "болезни системы кровообращения отнимают больше всего лет жизни во всех пяти странах",
+      lambda: all(first(c, "latest") == "circulatory" for c in C), f"{YC}: rank 1, latest, sex=ALL")  # fmt: skip
+claim("In the latest windows circulatory disease comes first in every country", "",
+      lambda: all(first(c, "latest") == "circulatory" for c in C), f"{YC}: rank 1, latest, sex=ALL")  # fmt: skip
+claim("respiratory diseases led in Tajikistan, Turkmenistan and Uzbekistan, and circulatory disease led in "
+      "Kazakhstan and Kyrgyzstan",
+      "в Таджикистане, Туркменистане и Узбекистане на первом месте были болезни органов дыхания, а в Казахстане и "
+      "Кыргызстане болезни системы кровообращения",
+      lambda: {c: first(c, "early") for c in C} == EARLY_LEADERS, f"{YC}: rank 1, early, sex=ALL")  # fmt: skip
+claim("just ahead of respiratory diseases", "", lambda: first("KGZ", "early", rank="2") == "respiratory",
+      f"{YC}: KGZ, early, rank 2")  # fmt: skip
+claim("The group in second place differs: the residual group in Kazakhstan", "",
+      lambda: {c: first(c, "latest", rank="2") for c in C} == {
+          "KAZ": "all_other", "KGZ": "perinatal", "TJK": "perinatal", "TKM": "ill_defined", "UZB": "respiratory"},
+      f"{YC}: rank 2, latest, sex=ALL")  # fmt: skip
+claim("respiratory diseases are the largest single group in four of the five countries, and ischaemic heart disease "
+      "is the largest in Kazakhstan", "",
+      lambda: {c: first(c, "early", Y) for c in C} == {"KAZ": "ihd", **dict.fromkeys(C[1:], "respiratory")},
+      f"{Y}: rank 1, early, sex=ALL")  # fmt: skip
+claim("the first place goes to ischaemic heart disease in Kyrgyzstan", "",
+      lambda: {c: first(c, "latest", Y) for c in C} == {
+          "KAZ": "all_other", "KGZ": "ihd", "TJK": "other_circulatory", "TKM": "ill_defined",
+          "UZB": "other_circulatory"}
+      and first("UZB", "latest", Y, rank="2") == "ihd" and first("TKM", "latest", Y, rank="2") == "ihd",
+      f"{Y}: ranks 1 and 2, latest, sex=ALL")  # fmt: skip
+claim("fell in the three countries whose registration meets the completeness rule in both windows",
+      "снизился в трёх странах, где регистрация смертей достаточно полная в обоих периодах",
+      lambda: {c for c in C if cell(W, "rate_change_usable", iso3=c, sex="ALL", group="all_causes") == "True"}
+      == {"KAZ", "TKM", "UZB"}
+      and all(value(W, "rate_ratio", iso3=c, sex="ALL", group="all_causes") < 1 for c in ("KAZ", "TKM", "UZB")),
+      f"{W}: all_causes, sex=ALL; columns rate_change_usable, rate_ratio")  # fmt: skip
+claim("Kyrgyzstan and Tajikistan fall below the 0.80 threshold", "",
+      lambda: {c for c in C if value(Q, "completeness", iso3=c, window="latest", sex="ALL") < 0.80} == {"KGZ", "TJK"},
+      f"{Q}: latest, sex=ALL; column completeness")  # fmt: skip
+claim("Three latest windows meet the completeness rule", "",
+      lambda: len(rows(B, sex="ALL", group="all_causes", included="True")) == 3, f"{B}: all_causes; column included")  # fmt: skip
+claim("below the rule for women", "", lambda: value(Q, "completeness", iso3="TKM", window="latest", sex="FEMALE")
+      < 0.80 <= value(Q, "completeness", iso3="TKM", window="latest", sex="MALE"), f"{Q}: TKM, latest, by sex")  # fmt: skip
+claim("and no window reached that share", "", lambda: all(float(r["ill_defined_share"]) < 0.20 for r in table(Q)),
+      f"{Q}: column ill_defined_share")  # fmt: skip
+claim("Kazakhstan's latest window sits just below the 10% caveat line", "",
+      lambda: 0.09 < value(Q, "ill_defined_share", iso3="KAZ", window="latest", sex="ALL") < 0.10,
+      f"{Q}: KAZ, latest")  # fmt: skip
+claim("its yearly share peaked at", "",
+      lambda: max(rows(DS, iso3="KAZ", group="ill_defined"), key=lambda r: float(r["share_of_deaths"]))["year"]
+      == "2012" and value(DS, "share_of_deaths", iso3="KAZ", year="2012", group="ill_defined") > 0.20,
+      f"{DS}: KAZ, ill_defined, every year")  # fmt: skip
+claim("is most of the", "",
+      lambda: (value(DS, "share_of_deaths", iso3="KAZ", year="2008", group="circulatory")
+               - value(DS, "share_of_deaths", iso3="KAZ", year="2012", group="circulatory"))
+      > 0.5 * (value(DS, "share_of_deaths", iso3="KAZ", year="2004", group="circulatory")
+               - value(DS, "share_of_deaths", iso3="KAZ", year="2024", group="circulatory")),
+      f"{DS}: KAZ, circulatory, 2004, 2008, 2012 and 2024")  # fmt: skip
+claim("Kazakhstan's changes in eight cause groups are treated as unreliable",
+      "изменения в восьми группах причин у Казахстана считаются ненадёжными",
+      lambda: len(rows(W, iso3="KAZ", sex="ALL", unreliable_coding_change="True")) == 8,
+      f"{W}: KAZ, sex=ALL; column unreliable_coding_change")  # fmt: skip
+claim("none of which shows a rise in nervous system codes of this size", "",
+      lambda: max(float(r["nervous_g00_g99_share"]) for r in rows(N, sex="ALL") if r["iso3"] != "KAZ")
+      < 0.5 * value(N, "nervous_g00_g99_share", iso3="KAZ", year="2024", sex="ALL"),
+      f"{N}: sex=ALL; column nervous_g00_g99_share")  # fmt: skip
+claim("It has no death under U07.1 or U07.2 in 2020-2024",
+      "нет ни одной смерти с кодами U07.1 и U07.2 за 2020-2024 годы",
+      lambda: all(r["covid_group"] == "0" for r in rows(CV, iso3="UZB")), f"{CV}: UZB; column covid_group")  # fmt: skip
+claim("Uzbekistan has no death under the COVID-19 codes in any year", "",
+      lambda: all(r["covid_group"] == "0" for r in rows(CV, iso3="UZB")), f"{CV}: UZB; column covid_group")  # fmt: skip
+claim("Kyrgyzstan registered all of its COVID-19 deaths under U07.2", "",
+      lambda: all(r["u071"] == "0" and r["u072"] == r["covid_group"] for r in rows(CV, iso3="KGZ")),
+      f"{CV}: KGZ; columns u071, u072, covid_group")  # fmt: skip
+claim("has no death under U07 and none under B34 in 2019-2022", "",
+      lambda: all(r["covid_group"] == "0" and r["coronavirus_code_at_most"] == "0" for r in rows(CV, iso3="TJK")),
+      f"{CV}: TJK; columns covid_group, coronavirus_code_at_most")  # fmt: skip
+claim("Tajikistan registered no death under the COVID-19 codes", "",
+      lambda: value(G, "yll_registered", iso3="TJK", window="latest", group="covid") == 0, f"{G}: TJK, latest, covid")  # fmt: skip
+claim("All five countries had higher all-cause death rates than the WHO European Region in every period examined",
+      "смертность от всех причин во всех пяти странах выше, чем в Европейском регионе ВОЗ, в каждом из "
+      "рассмотренных периодов",
+      lambda: all(float(r["ratio_to_who_euro"]) > 1 for r in table(SP)), f"{SP}: column ratio_to_who_euro")  # fmt: skip
+claim("Every ratio in the table is above 1", "", lambda: all(float(r["ratio_to_who_euro"]) > 1 for r in table(SP)),
+      f"{SP}: column ratio_to_who_euro")  # fmt: skip
+claim("the gap was wider than in 1991-1995 in Kazakhstan", "разрыв был больше, чем в 1991-1995 годах, в Казахстане",
+      lambda: all(value(SP, "ratio_to_who_euro", iso3=c, period="pre_pandemic")
+                  > value(SP, "ratio_to_who_euro", iso3=c, period="early") for c in ("KAZ", "KGZ", "UZB")),
+      f"{SP}: KAZ, KGZ and UZB; periods early and pre_pandemic")  # fmt: skip
+claim("Turkmenistan's series ends in 2013", "Ряд Туркменистана заканчивается 2013 годом",
+      lambda: cell(SP, "years_used", iso3="TKM", period="latest").endswith("2013")
+      and not rows(SP, iso3="TKM", period="pre_pandemic"), f"{SP}: TKM")  # fmt: skip
+claim("its two years also fall short of the three-year rule", "",
+      lambda: len(cell(SP, "years_used", iso3="TJK", period="latest").split()) == 2, f"{SP}: TJK, latest")  # fmt: skip
+claim("agree on the total for three countries", "",
+      lambda: all(abs(value(G, "ratio", iso3=c, window="latest", group="all_causes") - 1) < 0.05
+                  for c in ("KAZ", "KGZ", "TKM"))
+      and all(value(G, "ratio", iso3=c, window="latest", group="all_causes") < 0.80 for c in ("TJK", "UZB")),
+      f"{G}: all_causes, latest; column ratio (within 0.05 of 1 for three countries, below 0.80 for two)")  # fmt: skip
+claim("They disagree for Kyrgyzstan's latest window", "",
+      lambda: {(r["iso3"], r["window"]) for r in rows(BM, benchmarks_agree="False")}
+      == {("KGZ", "latest"), ("UZB", "latest")}, f"{BM}: column benchmarks_agree")  # fmt: skip
+claim("Kazakhstan and Turkmenistan pass both benchmarks in both windows", "",
+      lambda: all(r["completeness_usable"] == r["gbd_ratio_usable"] == "True"
+                  for c in ("KAZ", "TKM") for r in rows(BM, iso3=c)), f"{BM}: KAZ and TKM")  # fmt: skip
+claim("Tajikistan fails both in both windows", "",
+      lambda: all(r["completeness_usable"] == r["gbd_ratio_usable"] == "False" for r in rows(BM, iso3="TJK")),
+      f"{BM}: TJK")  # fmt: skip
+claim("Kyrgyzstan's rates would be comparable under the GBD benchmark", "",
+      lambda: all(r["gbd_ratio_usable"] == "True" for r in rows(BM, iso3="KGZ")), f"{BM}: KGZ")  # fmt: skip
+claim("Uzbekistan's fall holds under the UN-based rule only", "",
+      lambda: [(r["completeness_usable"], r["gbd_ratio_usable"]) for r in rows(BM, iso3="UZB")]
+      == [("True", "True"), ("True", "False")], f"{BM}: UZB")  # fmt: skip
+claim("no ordering of Kazakhstan, Turkmenistan and Uzbekistan by all-cause YLL rate survives two post hoc checks",
+      "этот порядок неустойчив", lambda: len(orders("all_causes")) > 1, f"{BS}: all_causes, four versions")  # fmt: skip
+claim("so the earlier lead of Turkmenistan came from comparing different periods", "",
+      lambda: value(BS, "standardised_rate", variant="same_years", iso3="KAZ", group="all_causes")
+      > value(BS, "standardised_rate", variant="same_years", iso3="TKM", group="all_causes"),
+      f"{BS}: same_years, all_causes")  # fmt: skip
+claim("which reverses those two", "",
+      lambda: value(BS, "adjusted_rate", variant="latest", iso3="UZB", group="all_causes")
+      > value(BS, "adjusted_rate", variant="latest", iso3="KAZ", group="all_causes")
+      and value(BS, "standardised_rate", variant="latest", iso3="KAZ", group="all_causes")
+      > value(BS, "standardised_rate", variant="latest", iso3="UZB", group="all_causes"), f"{BS}: latest, all_causes")  # fmt: skip
+claim("Kazakhstan has the highest rate of the three for transport injuries", "",
+      lambda: all({o[0] for o in orders(g)} == {"KAZ"} for g in ("transport", "suicide")),
+      f"{BS}: transport and suicide, four versions")  # fmt: skip
+claim("Kazakhstan has the lowest rate of ischaemic heart disease", "",
+      lambda: {o[-1] for o in orders("ihd")} == {"KAZ"}, f"{BS}: ihd, four versions")  # fmt: skip
+claim("Uzbekistan has the highest rate of other circulatory diseases", "",
+      lambda: {o[0] for o in orders("other_circulatory")} == {"UZB"}, f"{BS}: other_circulatory, four versions")  # fmt: skip
+claim("Every early window uses ICD-9 and every latest window ICD-10", "",
+      lambda: all(r["icd_lists"].startswith("09" if r["window"] == "early" else "10") for r in table(Q)),
+      f"{Q}: column icd_lists")  # fmt: skip
+claim("In Kazakhstan the first category is the remainder of the nervous system chapter, which holds G93, followed "
+      "by ill-defined causes", "", lambda: (list1_rank("KAZ", "1061"), list1_rank("KAZ", "1094")) == ("1", "2"),
+      "list1_ranking.csv: KAZ, sex=ALL")  # fmt: skip
+claim("Ischaemic heart diseases come first in the other four countries", "",
+      lambda: all(list1_rank(c, "1067") == "1" for c in C[1:]), "list1_ranking.csv: sex=ALL, code 1067")  # fmt: skip
+claim("Hypertensive diseases are second in Uzbekistan and fourth in Tajikistan and Turkmenistan, and ill-defined "
+      "causes are second in Turkmenistan and third in Tajikistan", "",
+      lambda: [list1_rank(c, "1066") for c in ("UZB", "TJK", "TKM")] == ["2", "4", "4"]
+      and (list1_rank("TKM", "1094"), list1_rank("TJK", "1094")) == ("2", "3"),
+      "list1_ranking.csv: sex=ALL, codes 1066 and 1094")  # fmt: skip
+claim("is the largest category of other circulatory deaths in Uzbekistan in every ICD-10 year", "",
+      lambda: all(r["largest_listed_category"] == "I11" for r in table(I11)), f"{I11}: column largest_listed_category")  # fmt: skip
+claim("highest in Kazakhstan", "",
+      lambda: all(max(rows(SX, window=w, sex="MALE"), key=lambda r: float(r["men_to_women_rate_ratio"]))["iso3"]
+                  == "KAZ" for w in ("early", "latest")), f"{SX}: column men_to_women_rate_ratio")  # fmt: skip
+claim("Circulatory disease leads for both sexes in every latest window except for women in Kazakhstan", "",
+      lambda: {(r["iso3"], r["sex"]) for r in rows(SX, window="latest") if r["leading_group"] != "circulatory"}
+      == {("KAZ", "FEMALE")}, f"{SX}: latest; column leading_group")  # fmt: skip
+claim("(Tajikistan's latest window)", "",
+      lambda: min(table(GS), key=lambda r: float(r["spearman"]))["iso3"] == "TJK"
+      and min(table(GS), key=lambda r: float(r["spearman"]))["window"] == "latest", f"{GS}: column spearman")  # fmt: skip
+claim("in every country and window", "",
+      lambda: all(float(r["ratio"]) > 1.5 for r in rows(G, group="other_circulatory")), f"{G}: other_circulatory")  # fmt: skip
+claim("reverses one usable change for both sexes", "",
+      lambda: len(rows(D, sensitivity="pre_pandemic", kind="sign of rate change", sex="ALL")) == 1,
+      f"{D}: pre_pandemic, sign of rate change, sex=ALL")  # fmt: skip
+claim("for Turkmenistan's men", "",
+      lambda: [(r["iso3"], r["sex"]) for r in [min(rows(R, sensitivity="ill_defined_spread"),
+                                                   key=lambda r: float(r["spearman"]))]] == [("TKM", "MALE")],
+      f"{R}: ill_defined_spread; column spearman")  # fmt: skip
+claim("turns the fall in cerebrovascular YLL into a rise", "снижение потерянных лет сменяется ростом",
+      lambda: value(D, "main", sensitivity="ill_defined_spread", kind="sign of rate change", iso3="TKM", sex="ALL",
+                    group="cerebrovascular") < 0
+      < value(D, "sensitivity_value", sensitivity="ill_defined_spread", kind="sign of rate change", iso3="TKM",
+              sex="ALL", group="cerebrovascular"), f"{D}: ill_defined_spread, TKM, cerebrovascular")  # fmt: skip
+claim("across the ten country-windows", "", lambda: len(table(GS)) == 10 and len(table(SX)) == 2 * 10,
+      f"{GS} and {SX}: number of rows")  # fmt: skip
+claim("and four of them include the COVID-19 pandemic", "Четыре из пяти последних периодов включают пандемию COVID-19",
+      lambda: sum(r["years"][-4:] >= "2020" for r in rows(Q, window="latest", sex="ALL")) == 4,
+      f"{Q}: latest; column years")  # fmt: skip
+
+# --- numbers that may be typed by hand ---------------------------------------------------------------------------
+MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
+MONTHS_RU = "января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря"
+TYPED = [  # (pattern, what it is and where it comes from); patterns are applied in this order
+    (r"\bCOVID-19\b|\bSHA-256\b", "a name that contains a number"),
+    (rf"\b\d{{1,2}} (?:{MONTHS}|{MONTHS_RU}) 20\d\d\b", "a date"),
+    (r"\b\d\d:\d\d UTC\b", "a commit time from the git log of this repository"),
+    (r"\b[A-Z]\d\d(?:\.\d)?(?:-[A-Z]\d\d(?:\.\d)?)?\b", "an ICD-10 code or range of codes"),
+    (r"\b(?:ICD|МКБ)-(?:9|10)\b", "the name of a revision of the ICD"),
+    (r"\b[Ll]ist 1(?:01)?\b", "the name of a cause list of the WHO Mortality Database"),
+    (
+        r"\b(?:[Aa]mendments?|[Ss]ections?|[Ff]igure|Table|rule|item|step) \d+(?:\.\d+)?(?: and \d+(?:\.\d+)?)?",
+        "a reference to the plan, a figure, a step of the recipe or a table of a source",
+    ),
+    (
+        r"\b0[.,]80\b|\b0\.67\b|\b1\.5\b|\b(?:10|20)\s?%|\b100[,\u00a0]000\b",
+        "a constant of ANALYSIS_PLAN.md (sections 5, 6 and 8)",
+    ),
+    (r"\bat most 20 codes\b", "the length of the list of most frequent codes in an answer of who-europe-mcp"),
+    (r"\babove 1\b", "the ratio at which two rates are equal"),
+    (r"\b13th\b", "Aimyshev et al. 2025 (Sources)"),
+    (r"\b40\.39%|\b33\.38%", "Akhmedullin et al. 2026 (Sources)"),
+    (
+        r"\b(?:19|20)\d\ds?(?:-(?:19|20)\d\d)?\b",
+        "a year, a decade or a range of years that labels a value or names a source",
+    ),
+]
+
+
+def typed_numbers(template: str) -> list[str]:
+    """Numbers typed into a template that match none of the forms in TYPED."""
+    body = re.sub(r"```.*?```", " ", template.split("\n## Sources")[0], flags=re.DOTALL)
+    body = re.sub(r"\{\{[a-z0-9_]+\}\}|`[^`\n]*`|\]\([^)\n]*\)", " ", body)
+    for pattern, _ in TYPED:
+        body = re.sub(pattern, " ", body)
+    return re.findall(r"\S*\d\S*", body)
