@@ -12,6 +12,8 @@ Three latest windows meet the completeness rule,,section7_between.csv: all_cause
 below the rule for women,,"quality_by_window.csv: TKM, latest, by sex",True
 and no window reached that share,,quality_by_window.csv: column ill_defined_share,True
 Kazakhstan's latest window sits just below the 10% caveat line,,"quality_by_window.csv: KAZ, latest",True
+"Until 2012 Kazakhstan's data use the condensed list 101, and from 2013 they use detailed ICD-10 codes",,quality_by_year.csv: KAZ; column icd_list,True
+"Tajikistan, whose data have three-character codes",,posthoc_covid_codes.csv: TJK; column icd_list,True
 its yearly share peaked at,,"posthoc_death_shares_by_year.csv: KAZ, ill_defined, every year",True
 is most of the,,"posthoc_death_shares_by_year.csv: KAZ, circulatory, 2004, 2008, 2012 and 2024",True
 Kazakhstan's changes in eight cause groups are treated as unreliable,изменения в восьми группах причин у Казахстана считаются ненадёжными,"section7_within.csv: KAZ, sex=ALL; column unreliable_coding_change",True

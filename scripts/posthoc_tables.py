@@ -4,7 +4,8 @@ Usage: uv run python scripts/posthoc_tables.py
 
 Run it after scripts/sections.py and scripts/sdr_ratios.py. It reads the stored answers under data/raw/ and the
 tables already in data/derived/ (the committed GBD comparison tables included), and needs no file from IHME.
-src/cayll/posthoc.py says what each table holds. Before writing, the script checks that the List 1 categories of
+src/cayll/posthoc.py says what each table holds. sources.csv describes the answers stored on the machine the
+script runs on, so it lacks the row of IHME's life table where the GBD steps were not run. Before writing, the script checks that the List 1 categories of
 each country, window and sex add up to the registered deaths in data/derived/quality_by_window.csv.
 """
 
