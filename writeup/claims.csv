@@ -18,11 +18,13 @@ its yearly share peaked at,,"posthoc_death_shares_by_year.csv: KAZ, ill_defined,
 is most of the,,"posthoc_death_shares_by_year.csv: KAZ, circulatory, 2004, 2008, 2012 and 2024",True
 Kazakhstan's changes in eight cause groups are treated as unreliable,изменения в восьми группах причин у Казахстана считаются ненадёжными,"section7_within.csv: KAZ, sex=ALL; column unreliable_coding_change",True
 none of which shows a rise in nervous system codes of this size,,posthoc_nervous_system.csv: sex=ALL; column nervous_g00_g99_share,True
-It has no death under U07.1 or U07.2 in 2020-2024,нет ни одной смерти с кодами U07.1 и U07.2 за 2020-2024 годы,posthoc_covid_codes.csv: UZB; column covid_group,True
+Uzbekistan has no death under the COVID-19 codes and a surge of deaths under B34.2,нет ни одной смерти с кодами COVID-19,"posthoc_covid_codes.csv: UZB; columns covid_group, coronavirus_code_deaths (2020), coronavirus_code_at_most (2019)",True
+It has no death under U07.1 or U07.2 in,нет ни одной смерти с кодами U07.1 и U07.2 за,posthoc_covid_codes.csv: UZB; column covid_group,True
 Uzbekistan has no death under the COVID-19 codes in any year,,posthoc_covid_codes.csv: UZB; column covid_group,True
+additional deaths registered in 2020 compared with 2019,,"posthoc_covid_codes.csv: UZB, 2019 and 2020; columns all_causes, coronavirus_code_deaths",True
 Kyrgyzstan registered all of its COVID-19 deaths under U07.2,,"posthoc_covid_codes.csv: KGZ; columns u071, u072, covid_group",True
-has no death under U07 and none under B34 in 2019-2022,,"posthoc_covid_codes.csv: TJK; columns covid_group, coronavirus_code_at_most",True
-Tajikistan registered no death under the COVID-19 codes,,"gbd_comparison.csv: TJK, latest, covid",True
+has no death under U07 and none under B34 in,,"posthoc_covid_codes.csv: TJK; columns covid_group, coronavirus_code_at_most",True
+Tajikistan and Uzbekistan registered no death under the COVID-19 codes,,"gbd_comparison.csv: TJK and UZB, latest, covid",True
 All five countries had higher all-cause death rates than the WHO European Region in every period examined,"смертность от всех причин во всех пяти странах выше, чем в Европейском регионе ВОЗ, в каждом из рассмотренных периодов",posthoc_sdr_all_cause_periods.csv: column ratio_to_who_euro,True
 Every ratio in the table is above 1,,posthoc_sdr_all_cause_periods.csv: column ratio_to_who_euro,True
 The ratio to the regional rate was higher in the last five years before the pandemic than in,"В последние пять лет перед пандемией отношение к региональному уровню было выше, чем в","posthoc_sdr_all_cause_periods.csv: the countries with five years in pre_pandemic; column ratio_to_who_euro, periods early and pre_pandemic",True

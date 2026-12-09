@@ -140,6 +140,7 @@ table_list1_top,(a table of the text),,"list1_ranking.csv: sex=ALL, ranks 1 to 4
 table_results,(a table of the text),,"quality_by_window.csv, gbd_comparison.csv (all_causes), posthoc_shares_circulatory_combined.csv (rank 1), section7_within.csv (all_causes), posthoc_sdr_all_cause_periods.csv; sex=ALL"
 table_sdr_periods,(a table of the text),,"posthoc_sdr_all_cause_periods.csv: every row; columns ratio_to_who_euro, completeness, years_used"
 tjk_completeness_growth,1.15,1.1451917033312382,"ratio of [posthoc_sdr_all_cause_periods.csv: iso3=TJK, period=latest; column completeness] and [posthoc_sdr_all_cause_periods.csv: iso3=TJK, period=early; column completeness]"
+tjk_covid_years,2019-2022,'2019-2022',posthoc_covid_codes.csv: first and last year of TJK
 tjk_early_completeness,0.64,0.6364,"quality_by_window.csv: iso3=TJK, window=early, sex=ALL; column completeness"
 tjk_early_share_infectious,22.1%,0.2209,"yll_who_ghe_by_window.csv: iso3=TJK, window=early, sex=ALL, group=infectious; column share_of_yll"
 tjk_early_share_respiratory,26.4%,0.2635,"yll_who_ghe_by_window.csv: iso3=TJK, window=early, sex=ALL, group=respiratory; column share_of_yll"
@@ -209,6 +210,7 @@ uzb_b342_2021,"3,866",3866.0,"posthoc_covid_codes.csv: iso3=UZB, year=2021; colu
 uzb_b342_2022,806,806.0,"posthoc_covid_codes.csv: iso3=UZB, year=2022; column coronavirus_code_deaths"
 uzb_b342_share_of_infectious,56%,0.561298522480538,"ratio of [posthoc_covid_codes.csv: sum over UZB, 2020-2024; column coronavirus_code_deaths] and [posthoc_covid_codes.csv: sum over UZB, 2020-2024; column infectious]"
 uzb_b342_total,"10,599",10599.0,"posthoc_covid_codes.csv: sum over UZB, 2020-2024; column coronavirus_code_deaths"
+uzb_b342_years,2020-2024,'2020-2024',posthoc_covid_codes.csv: first and last year of UZB from 2020
 uzb_b34_2019_bound,6,6.0,"posthoc_covid_codes.csv: iso3=UZB, year=2019; column coronavirus_code_at_most"
 uzb_bench_completeness_latest,0.86,0.8579,"posthoc_benchmarks.csv: iso3=UZB, window=latest; column completeness"
 uzb_between_all_causes,"22,612",22612.46,"section7_between.csv: iso3=UZB, sex=ALL, group=all_causes; column standardised_rate"
@@ -216,6 +218,7 @@ uzb_between_ihd,"5,323",5322.64,"section7_between.csv: iso3=UZB, sex=ALL, group=
 uzb_between_other_circulatory,"5,989",5988.7,"section7_between.csv: iso3=UZB, sex=ALL, group=other_circulatory; column standardised_rate"
 uzb_between_suicide,328,328.03,"section7_between.csv: iso3=UZB, sex=ALL, group=suicide; column standardised_rate"
 uzb_between_transport,439,438.64,"section7_between.csv: iso3=UZB, sex=ALL, group=transport; column standardised_rate"
+uzb_deaths_rise_2019_2020,"37,084",37084.0,"difference of [posthoc_covid_codes.csv: iso3=UZB, year=2020; column all_causes] and [posthoc_covid_codes.csv: iso3=UZB, year=2019; column all_causes]"
 uzb_early_share_infectious,9.9%,0.0994,"yll_who_ghe_by_window.csv: iso3=UZB, window=early, sex=ALL, group=infectious; column share_of_yll"
 uzb_early_share_respiratory,27.7%,0.2774,"yll_who_ghe_by_window.csv: iso3=UZB, window=early, sex=ALL, group=respiratory; column share_of_yll"
 uzb_g_2022,5.0%,0.0496,"posthoc_nervous_system.csv: iso3=UZB, year=2022, sex=ALL; column nervous_g00_g99_share"

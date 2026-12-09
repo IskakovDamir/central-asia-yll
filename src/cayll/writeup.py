@@ -254,6 +254,19 @@ add("uzb_b34_2019_bound", lambda: one(CV, "coronavirus_code_at_most", iso3="UZB"
 add("kaz_b342_other_max", lambda: agg(CV, "coronavirus_code_at_most", max, "maximum over KAZ, years other than 2020",
                                       lambda r: r["iso3"] == "KAZ" and r["year"] != "2020"), n0)  # fmt: skip
 add("uzb_b342_total", lambda: agg(CV, "coronavirus_code_deaths", sum, "sum over UZB, 2020-2024", uzb_pandemic), n0)
+add("uzb_deaths_rise_2019_2020", both(lambda: one(CV, "all_causes", iso3="UZB", year="2020"),
+                                      lambda: one(CV, "all_causes", iso3="UZB", year="2019"), subtract, "difference"),
+    n0)  # fmt: skip
+
+
+def years_span(name: str, label: str, where: Callable) -> tuple[str, str]:
+    """The first and last year of the rows of a table that ``where`` keeps."""
+    years = sorted(r["year"] for r in table(name) if where(r))
+    return f"{years[0]}-{years[-1]}", f"{name}: first and last year of {label}"
+
+
+add("uzb_b342_years", lambda: years_span(CV, "UZB from 2020", uzb_pandemic))
+add("tjk_covid_years", lambda: years_span(CV, "TJK", lambda r: r["iso3"] == "TJK"))
 add("uzb_b342_share_of_infectious", both(
     lambda: agg(CV, "coronavirus_code_deaths", sum, "sum over UZB, 2020-2024", uzb_pandemic),
     lambda: agg(CV, "infectious", sum, "sum over UZB, 2020-2024", uzb_pandemic), lambda a, b: a / b, "ratio"),
@@ -492,12 +505,12 @@ def table_results() -> tuple[str, str]:
                "registration below the completeness rule and falling",
                "registration below the rule in both windows; years without data",
                "no data after the latest window; many ill-defined causes",
-               "COVID-19 deaths registered under B34.2; the two benchmarks disagree"],
+               "no death under the COVID-19 codes and a surge under B34.2; the two benchmarks disagree"],
         "ru": ["два сдвига в кодировании переносят смерти между группами причин",
                "полнота регистрации ниже порога и снижается",
                "полнота ниже порога в обоих периодах; есть годы без данных",
                "нет данных после последнего периода; много неуточнённых причин",
-               "смерти от COVID-19 записаны под кодом B34.2; два ориентира расходятся"],
+               "нет смертей с кодами COVID-19 и всплеск смертей с кодом B34.2; два ориентира расходятся"],
     }[LANG]  # fmt: skip
     not_compared = {"en": "not compared", "ru": "не сравнивается"}[LANG]
 
@@ -760,19 +773,29 @@ claim("none of which shows a rise in nervous system codes of this size", "",
       lambda: max(float(r["nervous_g00_g99_share"]) for r in rows(N, sex="ALL") if r["iso3"] != "KAZ")
       < 0.5 * value(N, "nervous_g00_g99_share", iso3="KAZ", year="2024", sex="ALL"),
       f"{N}: sex=ALL; column nervous_g00_g99_share")  # fmt: skip
-claim("It has no death under U07.1 or U07.2 in 2020-2024",
-      "нет ни одной смерти с кодами U07.1 и U07.2 за 2020-2024 годы",
+claim("Uzbekistan has no death under the COVID-19 codes and a surge of deaths under B34.2",
+      "нет ни одной смерти с кодами COVID-19",
+      lambda: all(r["covid_group"] == "0" for r in rows(CV, iso3="UZB"))
+      and value(CV, "coronavirus_code_deaths", iso3="UZB", year="2020")
+      > 100 * value(CV, "coronavirus_code_at_most", iso3="UZB", year="2019"),
+      f"{CV}: UZB; columns covid_group, coronavirus_code_deaths (2020), coronavirus_code_at_most (2019)")  # fmt: skip
+claim("It has no death under U07.1 or U07.2 in", "нет ни одной смерти с кодами U07.1 и U07.2 за",
       lambda: all(r["covid_group"] == "0" for r in rows(CV, iso3="UZB")), f"{CV}: UZB; column covid_group")  # fmt: skip
 claim("Uzbekistan has no death under the COVID-19 codes in any year", "",
       lambda: all(r["covid_group"] == "0" for r in rows(CV, iso3="UZB")), f"{CV}: UZB; column covid_group")  # fmt: skip
+claim("additional deaths registered in 2020 compared with 2019", "",
+      lambda: 0 < value(CV, "coronavirus_code_deaths", iso3="UZB", year="2020")
+      < value(CV, "all_causes", iso3="UZB", year="2020") - value(CV, "all_causes", iso3="UZB", year="2019"),
+      f"{CV}: UZB, 2019 and 2020; columns all_causes, coronavirus_code_deaths")  # fmt: skip
 claim("Kyrgyzstan registered all of its COVID-19 deaths under U07.2", "",
       lambda: all(r["u071"] == "0" and r["u072"] == r["covid_group"] for r in rows(CV, iso3="KGZ")),
       f"{CV}: KGZ; columns u071, u072, covid_group")  # fmt: skip
-claim("has no death under U07 and none under B34 in 2019-2022", "",
+claim("has no death under U07 and none under B34 in", "",
       lambda: all(r["covid_group"] == "0" and r["coronavirus_code_at_most"] == "0" for r in rows(CV, iso3="TJK")),
       f"{CV}: TJK; columns covid_group, coronavirus_code_at_most")  # fmt: skip
-claim("Tajikistan registered no death under the COVID-19 codes", "",
-      lambda: value(G, "yll_registered", iso3="TJK", window="latest", group="covid") == 0, f"{G}: TJK, latest, covid")  # fmt: skip
+claim("Tajikistan and Uzbekistan registered no death under the COVID-19 codes", "",
+      lambda: all(value(G, "yll_registered", iso3=c, window="latest", group="covid") == 0 for c in ("TJK", "UZB")),
+      f"{G}: TJK and UZB, latest, covid")  # fmt: skip
 claim("All five countries had higher all-cause death rates than the WHO European Region in every period examined",
       "смертность от всех причин во всех пяти странах выше, чем в Европейском регионе ВОЗ, в каждом из "
       "рассмотренных периодов",
