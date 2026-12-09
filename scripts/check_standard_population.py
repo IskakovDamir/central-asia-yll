@@ -7,7 +7,8 @@ all-cause SDR in HFA-MDB (stored by scripts/pull_sdr.py) and registered deaths b
 scripts/pull_deaths.py), the script recomputes the all-cause SDR, both sexes, from those deaths and the UN WPP 2024
 population, once with ESP 1976 and once with ESP 2013, and prints how far each lands from WHO/Europe's value.
 WHO/Europe divides by the population that countries report, and this script by WPP's, so neither standard is
-expected to match exactly; the check is which one lands close.
+expected to match exactly; the check is which one lands close. The summary per standard is also written to
+data/derived/standard_population_check.csv, so that the write-up can quote it.
 """
 
 from __future__ import annotations
@@ -80,12 +81,19 @@ def main() -> None:
                 gaps[name].append(value / ref - 1)
             if year % 5 == 0 or year == YEARS[iso3][-1]:
                 print(f"{iso3} {year}  {ref:8.1f} {ours['ESP 1976']:8.1f} {ours['ESP 2013']:8.1f}")
-    for name, values in gaps.items():
-        abs_values = [abs(v) for v in values]
-        print(
-            f"{name}: {len(values)} country-years, median relative difference {statistics.median(values):+.3f}, "
-            f"median absolute {statistics.median(abs_values):.3f}, largest absolute {max(abs_values):.3f}"
+    with (ROOT / "data" / "derived" / "standard_population_check.csv").open("w", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(
+            ["standard", "country_years", "median_relative_difference", "median_absolute", "largest_absolute"]
         )
+        for name, values in gaps.items():
+            abs_values = [abs(v) for v in values]
+            summary = [f"{statistics.median(values):+.3f}", f"{statistics.median(abs_values):.3f}"]
+            writer.writerow([name, len(values), *summary, f"{max(abs_values):.3f}"])
+            print(
+                f"{name}: {len(values)} country-years, median relative difference {summary[0]}, "
+                f"median absolute {summary[1]}, largest absolute {max(abs_values):.3f}"
+            )
 
 
 if __name__ == "__main__":
