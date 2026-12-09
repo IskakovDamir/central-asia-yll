@@ -2,22 +2,30 @@
 
 Years of life lost by cause of death in Kazakhstan, Kyrgyzstan, Tajikistan, Turkmenistan and Uzbekistan, from registered deaths in the WHO Mortality Database, computed with [who-europe-mcp](https://github.com/IskakovDamir/who-europe-mcp).
 
-**Read the results in [WRITEUP.md](WRITEUP.md).**
+**Read the results in [WRITEUP.md](WRITEUP.md).** A summary in Russian is in [writeup/SUMMARY.ru.md](writeup/SUMMARY.ru.md).
 
-- [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md) is the analysis plan, committed before any number was computed, with six dated amendments at its end. Amendment 4 is marked as post hoc.
-- [data/](data/README.md) holds the manifest of every stored server answer, the UN WPP 2024 subset and the derived tables that the write-up quotes.
+The write-up was revised on 2026-12-09 after an independent review. The review confirmed that every table regenerates from the stored answers and found that several conclusions went further than the data. Amendment 7 of the plan lists what changed, and the write-up marks everything that was found after the results as post hoc.
+
+- [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md) is the analysis plan, committed before the first stored answer was retrieved, with seven dated amendments at its end. Amendments 4 and 7 are post hoc.
+- [data/](data/README.md) holds the manifest of every stored server answer, the UN WPP 2024 subset and the derived tables that the write-up quotes. Its README says what the records show and do not show, and what the manifest contains.
 - [figures/](figures) holds the six figures, drawn from the derived tables by `scripts/figures.py`.
-- `WRITEUP.md` is rendered from [writeup/WRITEUP.template.md](writeup/WRITEUP.template.md) by `scripts/render_writeup.py`, which fills every number from the derived tables; [writeup/numbers.csv](writeup/numbers.csv) gives the source of each number, and CI fails if the write-up and the tables disagree.
+- `WRITEUP.md` and the Russian summary are rendered from the templates in [writeup/](writeup) by `scripts/render_writeup.py`. The script fills every result from the derived tables, tests each statement that counts or ranks against them, and rejects numbers typed by hand outside a short list of forms. [writeup/numbers.csv](writeup/numbers.csv) gives the source of each number and [writeup/claims.csv](writeup/claims.csv) the tested statements. CI fails if the text and the tables disagree.
+- [docs/gbd-request.md](docs/gbd-request.md) says how to ask IHME for the GBD files, which are not in the repository.
 
-## Reproduce
+## Check it
+
+These checks need no download. They run on the tables in the repository.
 
 ```bash
-uv venv && uv pip install -e ".[test,figures]"
-uv run pytest
+uv sync --extra test --extra figures
+uv run pytest -q
 uv run python scripts/render_writeup.py --check
+uv run python scripts/check_text.py
 ```
 
-Rebuilding the stored answers from WHO's files and the full pipeline are described at the end of the write-up. The GBD comparison needs files from IHME that its user agreement does not allow to be redistributed.
+## Reproduce it
+
+The section "Reproduce it" at the end of the write-up lists every step in order, from the pull of WHO's files through `who-europe-mcp` to the figures. The steps that use GBD files are optional: without them `scripts/sections.py` skips the life table sensitivity analysis and the GBD tables stay as committed.
 
 ## Licence
 
