@@ -16,9 +16,16 @@ Kazakhstan's latest window sits just below the 10% caveat line,,"quality_by_wind
 "Tajikistan, whose data have three-character codes",,posthoc_covid_codes.csv: TJK; column icd_list,True
 its yearly share peaked at,,"posthoc_death_shares_by_year.csv: KAZ, ill_defined, every year",True
 is most of the,,"posthoc_death_shares_by_year.csv: KAZ, circulatory, 2004, 2008, 2012 and 2024",True
-Kazakhstan's changes in eight cause groups are treated as unreliable,изменения в восьми группах причин у Казахстана считаются ненадёжными,"section7_within.csv: KAZ, sex=ALL; column unreliable_coding_change",True
+The rise in ill-defined causes is at ages 75 and over,Рост числа смертей с неточно обозначенными причинами приходится на возраст 75 лет и старше,"posthoc_kazakhstan_by_age.csv: ill_defined, 2008 and 2012; ages 75 and over hold more than 95% of the rise",True
+Nearly all of the rise in ill-defined causes and about two thirds of the circulatory fall are at ages 75 and over,,posthoc_kazakhstan_by_age.csv: 2008 and 2012; ages 75 and over hold more than 95% of the rise in ill_defined and between 60% and 70% of the fall in circulatory,True
+deaths from all causes at these ages changed little,,"posthoc_kazakhstan_by_age.csv: all_causes, age_75_and_over; 2012 and 2013 within 5% of 2008",True
+and this hides two opposite steps by age,,"posthoc_kazakhstan_by_age.csv: circulatory, 2012 and 2013; columns under_75, age_75_and_over",True
+circulatory deaths below age 75 fell in both steps,,"posthoc_kazakhstan_by_age.csv: under_75; circulatory falls from 2008 to 2012 and from 2012 to 2013, and ill_defined changes by less than a tenth of each fall",True
+the rise in digestive diseases coincides with the step of 2013,,"posthoc_death_shares_by_year.csv: KAZ, digestive; the largest rise of the share from one year to the next, 2004 to 2024",True
+goes on rising in every year to 2019,,"posthoc_death_shares_by_year.csv: KAZ, diabetes; the share rises in every year from 2013 to 2019",True
+Kazakhstan's changes in eight cause groups are treated as unreliable,Изменения восьми групп причин у Казахстана между периодами в анализе отнесены к ненадёжным,"section7_within.csv: KAZ, sex=ALL; column unreliable_coding_change",True
 none of which shows a rise in nervous system codes of this size,,posthoc_nervous_system.csv: sex=ALL; column nervous_g00_g99_share,True
-Uzbekistan has no death under the COVID-19 codes and a surge of deaths under B34.2,нет ни одной смерти с кодами COVID-19,"posthoc_covid_codes.csv: UZB; columns covid_group, coronavirus_code_deaths (2020), coronavirus_code_at_most (2019)",True
+Uzbekistan has no death under the COVID-19 codes and a surge of deaths under B34.2,нет ни одной смерти с кодами COVID-19,"posthoc_covid_codes.csv: UZB; column covid_group, and coronavirus_code_deaths in 2020 more than 100 times coronavirus_code_at_most in 2019",True
 It has no death under U07.1 or U07.2 in,нет ни одной смерти с кодами U07.1 и U07.2 за,posthoc_covid_codes.csv: UZB; column covid_group,True
 Uzbekistan has no death under the COVID-19 codes in any year,,posthoc_covid_codes.csv: UZB; column covid_group,True
 additional deaths registered in 2020 compared with 2019,,"posthoc_covid_codes.csv: UZB, 2019 and 2020; columns all_causes, coronavirus_code_deaths",True

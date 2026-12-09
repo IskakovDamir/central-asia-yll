@@ -14,6 +14,8 @@ gbd_othercirc_min,1.66,1.66,gbd_comparison.csv: minimum over group=other_circula
 gbd_rho_max,0.96,0.956,gbd_comparison_spearman.csv: maximum over countries and windows; column spearman
 gbd_rho_min,0.67,0.666,gbd_comparison_spearman.csv: minimum over countries and windows; column spearman
 icd9_downloaded,07:20,'07:20',sources.csv: item=morticd09.zip; column downloaded_at (UTC)
+kaz_70_74_illdef_2012,576,576.0,"posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2012, group=ill_defined; column age_70_74"
+kaz_75_79_illdef_2012,"7,540",7540.0,"posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2012, group=ill_defined; column age_75_79"
 kaz_adjusted_all_causes,"26,331",26330.75,"posthoc_between_sensitivity.csv: variant=latest, iso3=KAZ, group=all_causes; column adjusted_rate"
 kaz_b342_2020,"1,535",1535.0,"posthoc_covid_codes.csv: iso3=KAZ, year=2020; column coronavirus_code_deaths"
 kaz_b342_other_max,14,14.0,"posthoc_covid_codes.csv: maximum over KAZ, years other than 2020; column coronavirus_code_at_most"
@@ -31,6 +33,7 @@ kaz_circ_fall_2004_2024,28.9,0.28947361448229514,"difference of [ratio of [posth
 kaz_circ_fall_2008_2012,20.1,0.20086404458785606,"difference of [ratio of [posthoc_death_shares_by_year.csv: iso3=KAZ, year=2008, group=circulatory; column deaths] and [posthoc_death_shares_by_year.csv: iso3=KAZ, year=2008, group=all_causes; column deaths]] and [ratio of [posthoc_death_shares_by_year.csv: iso3=KAZ, year=2012, group=circulatory; column deaths] and [posthoc_death_shares_by_year.csv: iso3=KAZ, year=2012, group=all_causes; column deaths]]"
 kaz_diab_2012,0.8%,0.00809070548712206,"ratio of [posthoc_death_shares_by_year.csv: iso3=KAZ, year=2012, group=diabetes; column deaths] and [posthoc_death_shares_by_year.csv: iso3=KAZ, year=2012, group=all_causes; column deaths]"
 kaz_diab_2013,1.5%,0.014743763806224818,"ratio of [posthoc_death_shares_by_year.csv: iso3=KAZ, year=2013, group=diabetes; column deaths] and [posthoc_death_shares_by_year.csv: iso3=KAZ, year=2013, group=all_causes; column deaths]"
+kaz_diab_2019,3.6%,0.03623580313683072,"ratio of [posthoc_death_shares_by_year.csv: iso3=KAZ, year=2019, group=diabetes; column deaths] and [posthoc_death_shares_by_year.csv: iso3=KAZ, year=2019, group=all_causes; column deaths]"
 kaz_dig_2012,6.9%,0.06946388577827547,"ratio of [posthoc_death_shares_by_year.csv: iso3=KAZ, year=2012, group=digestive; column deaths] and [posthoc_death_shares_by_year.csv: iso3=KAZ, year=2012, group=all_causes; column deaths]"
 kaz_dig_2013,10.0%,0.09960296783378957,"ratio of [posthoc_death_shares_by_year.csv: iso3=KAZ, year=2013, group=digestive; column deaths] and [posthoc_death_shares_by_year.csv: iso3=KAZ, year=2013, group=all_causes; column deaths]"
 kaz_early_share_circulatory,30.9%,0.309,"posthoc_shares_circulatory_combined.csv: iso3=KAZ, window=early, sex=ALL, group=circulatory; column share_of_yll"
@@ -53,6 +56,22 @@ kaz_latest_illdef,9.8%,0.0982,"quality_by_window.csv: iso3=KAZ, window=latest, s
 kaz_latest_share_all_other,17.0%,0.1703,"yll_who_ghe_by_window.csv: iso3=KAZ, window=latest, sex=ALL, group=all_other; column share_of_yll"
 kaz_latest_share_circulatory,21.5%,0.215,"posthoc_shares_circulatory_combined.csv: iso3=KAZ, window=latest, sex=ALL, group=circulatory; column share_of_yll"
 kaz_latest_years,2020-2024,'2020-2024',"quality_by_window.csv: iso3=KAZ, window=latest, sex=ALL; column years"
+kaz_old_all_2008,"44,131",44131.0,"posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2008, group=all_causes; column age_75_and_over"
+kaz_old_all_2012,"45,821",45821.0,"posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2012, group=all_causes; column age_75_and_over"
+kaz_old_circ_2008,"31,730",31730.0,"posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2008, group=circulatory; column age_75_and_over"
+kaz_old_circ_2012,"10,075",10075.0,"posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2012, group=circulatory; column age_75_and_over"
+kaz_old_circ_2013,"15,642",15642.0,"posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2013, group=circulatory; column age_75_and_over"
+kaz_old_circ_change_2008_2012,"21,655",-21655.0,"difference of [posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2012, group=circulatory; column age_75_and_over] and [posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2008, group=circulatory; column age_75_and_over]"
+kaz_old_circ_change_2012_2013,"5,567",5567.0,"difference of [posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2013, group=circulatory; column age_75_and_over] and [posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2012, group=circulatory; column age_75_and_over]"
+kaz_old_dig_change_2012_2013,"2,939",2939.0,"difference of [posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2013, group=digestive; column age_75_and_over] and [posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2012, group=digestive; column age_75_and_over]"
+kaz_old_endo_change_2012_2013,715,715.0,"difference of [posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2013, group=endocrine; column age_75_and_over] and [posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2012, group=endocrine; column age_75_and_over]"
+kaz_old_illdef_2008,"5,418",5418.0,"posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2008, group=ill_defined; column age_75_and_over"
+kaz_old_illdef_2012,"28,481",28481.0,"posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2012, group=ill_defined; column age_75_and_over"
+kaz_old_illdef_change_2008_2012,"23,063",23063.0,"difference of [posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2012, group=ill_defined; column age_75_and_over] and [posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2008, group=ill_defined; column age_75_and_over]"
+kaz_old_illdef_change_2012_2013,"22,203",-22203.0,"difference of [posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2013, group=ill_defined; column age_75_and_over] and [posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2012, group=ill_defined; column age_75_and_over]"
+kaz_old_other_change_2012_2013,"6,474",6474.0,"difference of [posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2013, group=all_other; column age_75_and_over] and [posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2012, group=all_other; column age_75_and_over]"
+kaz_old_resp_change_2012_2013,"5,978",5978.0,"difference of [posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2013, group=respiratory; column age_75_and_over] and [posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2012, group=respiratory; column age_75_and_over]"
+kaz_old_rise_2012_2013,"21,673",21673.0,"posthoc_kazakhstan_by_age.csv: age_75_and_over, 2013 minus 2012, summed over circulatory, respiratory, digestive, endocrine and all_other"
 kaz_other_2012,4.6%,0.04594064949608063,"ratio of [posthoc_death_shares_by_year.csv: iso3=KAZ, year=2012, group=all_other; column deaths] and [posthoc_death_shares_by_year.csv: iso3=KAZ, year=2012, group=all_causes; column deaths]"
 kaz_other_2013,10.5%,0.10523921004542752,"ratio of [posthoc_death_shares_by_year.csv: iso3=KAZ, year=2013, group=all_other; column deaths] and [posthoc_death_shares_by_year.csv: iso3=KAZ, year=2013, group=all_causes; column deaths]"
 kaz_perinatal_2007,"2,187",2187.0,"yll_who_ghe_by_year.csv: iso3=KAZ, year=2007, sex=ALL, group=perinatal; column deaths"
@@ -86,6 +105,11 @@ kaz_sdr_latest_years,2018-2022,'2018-2022',"posthoc_sdr_all_cause_periods.csv: i
 kaz_sdr_per_completeness_early,1.47,1.4699356556467718,"ratio of [posthoc_sdr_all_cause_periods.csv: iso3=KAZ, period=early; column ratio_to_who_euro] and [posthoc_sdr_all_cause_periods.csv: iso3=KAZ, period=early; column completeness]"
 kaz_tkm_same_gap,1.5%,0.014688747116063716,"relative difference of [posthoc_between_sensitivity.csv: variant=same_years, iso3=KAZ, group=all_causes; column standardised_rate] and [posthoc_between_sensitivity.csv: variant=same_years, iso3=TKM, group=all_causes; column standardised_rate]"
 kaz_u07_2020,"3,194",3194.0,"posthoc_covid_codes.csv: iso3=KAZ, year=2020; column covid_group"
+kaz_young_circ_2008,"44,950",44950.0,"posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2008, group=circulatory; column under_75"
+kaz_young_circ_2012,"33,000",33000.0,"posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2012, group=circulatory; column under_75"
+kaz_young_circ_2013,"26,008",26008.0,"posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2013, group=circulatory; column under_75"
+kaz_young_illdef_2012,"3,250",3250.0,"posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2012, group=ill_defined; column under_75"
+kaz_young_illdef_2013,"2,689",2689.0,"posthoc_kazakhstan_by_age.csv: iso3=KAZ, year=2013, group=ill_defined; column under_75"
 kgz_2008_completeness,0.90,0.8965,"quality_by_year.csv: iso3=KGZ, year=2008, sex=ALL; column completeness"
 kgz_2019_registered,"33,295",33295.0,"quality_by_year.csv: iso3=KGZ, year=2019, sex=ALL; column registered_deaths"
 kgz_2019_wpp,"43,058",43058.0,"quality_by_year.csv: iso3=KGZ, year=2019, sex=ALL; column wpp_deaths"
@@ -136,6 +160,7 @@ table_benchmarks,(a table of the text),,"posthoc_benchmarks.csv: every row; colu
 table_between_versions,(a table of the text),,"posthoc_between_sensitivity.csv: group=all_causes; columns standardised_rate, adjusted_rate, included"
 table_by_sex,(a table of the text),,results_by_sex.csv: every row
 table_covid_codes,(a table of the text),,"posthoc_covid_codes.csv: columns covid_group, coronavirus_code_deaths, coronavirus_code_at_most"
+table_kazakhstan_by_age,(a table of the text),,"posthoc_kazakhstan_by_age.csv: every row; columns under_75, age_75_and_over"
 table_list1_top,(a table of the text),,"list1_ranking.csv: sex=ALL, ranks 1 to 4; columns code, icd10, share_of_deaths"
 table_results,(a table of the text),,"quality_by_window.csv, gbd_comparison.csv (all_causes), posthoc_shares_circulatory_combined.csv (rank 1), section7_within.csv (all_causes), posthoc_sdr_all_cause_periods.csv; sex=ALL"
 table_sdr_periods,(a table of the text),,"posthoc_sdr_all_cause_periods.csv: every row; columns ratio_to_who_euro, completeness, years_used"
@@ -266,6 +291,7 @@ who_files_date,2 September 2026,'2 September 2026',sources.csv: Last-Modified da
 (typed by hand),\b(?:[Aa]mendments?|[Ss]ections?|[Ff]igure|Table|rule|item|step) \d+(?:\.\d+)?(?: and \d+(?:\.\d+)?)?,,"a reference to the plan, a figure, a step of the recipe or a table of a source"
 (typed by hand),"\b0[.,]80\b|\b0\.67\b|\b1\.5\b|\b(?:10|20)\s?%|\b100[,\u00a0]000\b",,"a constant of ANALYSIS_PLAN.md (sections 5, 6 and 8)"
 (typed by hand),\bat most 20 codes\b,,the length of the list of most frequent codes in an answer of who-europe-mcp
+(typed by hand),\bages? (?:70-74|75-79|75)\b|\b75 and over\b|\bвозраст 75 лет\b,,an age or age group that names a column of posthoc_kazakhstan_by_age.csv
 (typed by hand),\babove 1\b,,the ratio at which two rates are equal
 (typed by hand),\b13th\b,,Aimyshev et al. 2025 (Sources)
 (typed by hand),\b40\.39%|\b33\.38%,,Akhmedullin et al. 2026 (Sources)

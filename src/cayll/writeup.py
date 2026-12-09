@@ -222,8 +222,34 @@ def share(group: str, year: int) -> Callable:
 
 for label, group in (("circ", "circulatory"), ("illdef", "ill_defined"), ("resp", "respiratory"),
                      ("dig", "digestive"), ("diab", "diabetes"), ("other", "all_other")):  # fmt: skip
-    for year in (2004, 2008, 2012, 2013, 2024):
+    for year in (2004, 2008, 2012, 2013, 2019, 2024):
         add(f"kaz_{label}_{year}", share(group, year), pct)
+
+
+KA = "posthoc_kazakhstan_by_age.csv"
+KA_GROUPS = {"circ": "circulatory", "illdef": "ill_defined", "resp": "respiratory", "dig": "digestive",
+             "endo": "endocrine", "other": "all_other", "all": "all_causes"}  # fmt: skip
+KA_BANDS = {"young": "under_75", "old": "age_75_and_over", "70_74": "age_70_74", "75_79": "age_75_79"}
+
+
+def by_age(label: str, band: str, year: int) -> Callable:
+    """Kazakhstan's deaths in a group and age band in one of the years around its two steps."""
+    return lambda: one(KA, KA_BANDS[band], iso3="KAZ", year=str(year), group=KA_GROUPS[label])
+
+
+for label in KA_GROUPS:
+    for band in KA_BANDS:
+        for year in (2008, 2012, 2013):
+            add(f"kaz_{band}_{label}_{year}", by_age(label, band, year), n0)
+    add(f"kaz_old_{label}_change_2012_2013", both(by_age(label, "old", 2013), by_age(label, "old", 2012), subtract,
+                                                  "difference"), n0abs)  # fmt: skip
+    add(f"kaz_old_{label}_change_2008_2012", both(by_age(label, "old", 2012), by_age(label, "old", 2008), subtract,
+                                                  "difference"), n0abs)  # fmt: skip
+KA_RISING = ("circ", "resp", "dig", "endo", "other")  # the groups that rise at ages 75 and over from 2012 to 2013
+KA_RISING_SOURCE = (f"{KA}: age_75_and_over, 2013 minus 2012, summed over circulatory, respiratory, digestive, "
+                    "endocrine and all_other")  # fmt: skip
+add("kaz_old_rise_2012_2013", lambda: (sum(by_age(g, "old", 2013)()[0] - by_age(g, "old", 2012)()[0]
+                                           for g in KA_RISING), KA_RISING_SOURCE), n0)  # fmt: skip
 
 
 def uzb_pandemic(r: dict[str, str]) -> bool:
@@ -501,12 +527,12 @@ def table_results() -> tuple[str, str]:
                "То же в последние годы до 2020 года", "Главная оговорка"],
     }[LANG]  # fmt: skip
     caveats = {
-        "en": ["two shifts in coding move deaths between cause groups",
+        "en": ["two abrupt shifts in the shares of the cause groups, read here as changes in coding",
                "registration below the completeness rule and falling",
                "registration below the rule in both windows; years without data",
                "no data after the latest window; many ill-defined causes",
                "no death under the COVID-19 codes and a surge under B34.2; the two benchmarks disagree"],
-        "ru": ["два сдвига в кодировании переносят смерти между группами причин",
+        "ru": ["два резких сдвига в долях групп причин, которые здесь толкуются как изменения в кодировании",
                "полнота регистрации ниже порога и снижается",
                "полнота ниже порога в обоих периодах; есть годы без данных",
                "нет данных после последнего периода; много неуточнённых причин",
@@ -624,6 +650,22 @@ def table_list1_top() -> tuple[str, str]:
         f"{L1}: sex=ALL, ranks 1 to 4; columns code, icd10, share_of_deaths")  # fmt: skip
 
 
+def table_kazakhstan_by_age() -> tuple[str, str]:
+    """Kazakhstan's deaths below and from age 75 in the years around its two steps."""
+    names = {"circulatory": "Circulatory disease", "ill_defined": "Ill-defined causes",
+             "respiratory": "Respiratory diseases", "digestive": "Digestive diseases",
+             "endocrine": "Diabetes and other endocrine diseases", "all_other": "Residual group",
+             "all_causes": "All causes"}  # fmt: skip
+    years = sorted({r["year"] for r in table(KA)})
+    header = ["Cause group", *(f"Under 75, {y}" for y in years), *(f"75 and over, {y}" for y in years)]
+    body = [
+        [name, *(fmt(cell(KA, band, iso3="KAZ", year=y, group=group), n0)
+                 for band in ("under_75", "age_75_and_over") for y in years)]
+        for group, name in names.items()
+    ]  # fmt: skip
+    return markdown(header, body), f"{KA}: every row; columns under_75, age_75_and_over"
+
+
 VERSIONS = [("latest", "standardised_rate"), ("latest", "adjusted_rate"), ("same_years", "standardised_rate"),
             ("same_years", "adjusted_rate")]  # fmt: skip
 
@@ -646,6 +688,7 @@ def table_between_versions() -> tuple[str, str]:
 
 TABLES = {
     "table_between_versions": table_between_versions,
+    "table_kazakhstan_by_age": table_kazakhstan_by_age,
     "table_results": table_results,
     "table_benchmarks": table_benchmarks,
     "table_covid_codes": table_covid_codes,
@@ -765,8 +808,56 @@ claim("is most of the", "",
       > 0.5 * (value(DS, "share_of_deaths", iso3="KAZ", year="2004", group="circulatory")
                - value(DS, "share_of_deaths", iso3="KAZ", year="2024", group="circulatory")),
       f"{DS}: KAZ, circulatory, 2004, 2008, 2012 and 2024")  # fmt: skip
+
+
+def ka(band: str, group: str, year: int) -> float:
+    return value(KA, band, iso3="KAZ", year=str(year), group=group)
+
+
+def yearly_share(group: str, year: int) -> float:
+    """Kazakhstan's share of registered deaths in a group and year, from the counts."""
+    return (value(DS, "deaths", iso3="KAZ", year=str(year), group=group)
+            / value(DS, "deaths", iso3="KAZ", year=str(year), group="all_causes"))  # fmt: skip
+
+
+def old_age_part(group: str) -> float:
+    """The share of a group's change in deaths between 2008 and 2012 that lies at ages 75 and over."""
+    return ((ka("age_75_and_over", group, 2012) - ka("age_75_and_over", group, 2008))
+            / (ka("deaths", group, 2012) - ka("deaths", group, 2008)))  # fmt: skip
+
+
+claim("The rise in ill-defined causes is at ages 75 and over",
+      "Рост числа смертей с неточно обозначенными причинами приходится на возраст 75 лет и старше",
+      lambda: old_age_part("ill_defined") > 0.95,
+      f"{KA}: ill_defined, 2008 and 2012; ages 75 and over hold more than 95% of the rise")  # fmt: skip
+claim("Nearly all of the rise in ill-defined causes and about two thirds of the circulatory fall are at ages 75 and "
+      "over", "",
+      lambda: old_age_part("ill_defined") > 0.95 and 0.6 < old_age_part("circulatory") < 0.7,
+      f"{KA}: 2008 and 2012; ages 75 and over hold more than 95% of the rise in ill_defined and between 60% and 70% "
+      "of the fall in circulatory")  # fmt: skip
+claim("deaths from all causes at these ages changed little", "",
+      lambda: all(abs(ka("age_75_and_over", "all_causes", y) / ka("age_75_and_over", "all_causes", 2008) - 1) < 0.05
+                  for y in (2012, 2013)), f"{KA}: all_causes, age_75_and_over; 2012 and 2013 within 5% of 2008")  # fmt: skip
+claim("and this hides two opposite steps by age", "",
+      lambda: ka("age_75_and_over", "circulatory", 2013) > ka("age_75_and_over", "circulatory", 2012)
+      and ka("under_75", "circulatory", 2013) < ka("under_75", "circulatory", 2012),
+      f"{KA}: circulatory, 2012 and 2013; columns under_75, age_75_and_over")  # fmt: skip
+claim("circulatory deaths below age 75 fell in both steps", "",
+      lambda: ka("under_75", "circulatory", 2008) > ka("under_75", "circulatory", 2012)
+      > ka("under_75", "circulatory", 2013)
+      and all(abs(ka("under_75", "ill_defined", b) - ka("under_75", "ill_defined", a))
+              < 0.1 * (ka("under_75", "circulatory", a) - ka("under_75", "circulatory", b))
+              for a, b in ((2008, 2012), (2012, 2013))),
+      f"{KA}: under_75; circulatory falls from 2008 to 2012 and from 2012 to 2013, and ill_defined changes by less "
+      "than a tenth of each fall")  # fmt: skip
+claim("the rise in digestive diseases coincides with the step of 2013", "",
+      lambda: max(range(2005, 2025), key=lambda y: yearly_share("digestive", y) - yearly_share("digestive", y - 1))
+      == 2013, f"{DS}: KAZ, digestive; the largest rise of the share from one year to the next, 2004 to 2024")  # fmt: skip
+claim("goes on rising in every year to 2019", "",
+      lambda: all(yearly_share("diabetes", y) > yearly_share("diabetes", y - 1) for y in range(2013, 2020)),
+      f"{DS}: KAZ, diabetes; the share rises in every year from 2013 to 2019")  # fmt: skip
 claim("Kazakhstan's changes in eight cause groups are treated as unreliable",
-      "изменения в восьми группах причин у Казахстана считаются ненадёжными",
+      "Изменения восьми групп причин у Казахстана между периодами в анализе отнесены к ненадёжным",
       lambda: len(rows(W, iso3="KAZ", sex="ALL", unreliable_coding_change="True")) == 8,
       f"{W}: KAZ, sex=ALL; column unreliable_coding_change")  # fmt: skip
 claim("none of which shows a rise in nervous system codes of this size", "",
@@ -778,7 +869,8 @@ claim("Uzbekistan has no death under the COVID-19 codes and a surge of deaths un
       lambda: all(r["covid_group"] == "0" for r in rows(CV, iso3="UZB"))
       and value(CV, "coronavirus_code_deaths", iso3="UZB", year="2020")
       > 100 * value(CV, "coronavirus_code_at_most", iso3="UZB", year="2019"),
-      f"{CV}: UZB; columns covid_group, coronavirus_code_deaths (2020), coronavirus_code_at_most (2019)")  # fmt: skip
+      f"{CV}: UZB; column covid_group, and coronavirus_code_deaths in 2020 more than 100 times "
+      "coronavirus_code_at_most in 2019")  # fmt: skip
 claim("It has no death under U07.1 or U07.2 in", "нет ни одной смерти с кодами U07.1 и U07.2 за",
       lambda: all(r["covid_group"] == "0" for r in rows(CV, iso3="UZB")), f"{CV}: UZB; column covid_group")  # fmt: skip
 claim("Uzbekistan has no death under the COVID-19 codes in any year", "",
@@ -949,6 +1041,10 @@ TYPED = [  # (pattern, what it is and where it comes from); patterns are applied
         "a constant of ANALYSIS_PLAN.md (sections 5, 6 and 8)",
     ),
     (r"\bat most 20 codes\b", "the length of the list of most frequent codes in an answer of who-europe-mcp"),
+    (
+        r"\bages? (?:70-74|75-79|75)\b|\b75 and over\b|\bвозраст 75 лет\b",
+        "an age or age group that names a column of posthoc_kazakhstan_by_age.csv",
+    ),
     (r"\babove 1\b", "the ratio at which two rates are equal"),
     (r"\b13th\b", "Aimyshev et al. 2025 (Sources)"),
     (r"\b40\.39%|\b33\.38%", "Akhmedullin et al. 2026 (Sources)"),
