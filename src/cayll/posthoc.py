@@ -1,9 +1,10 @@
-"""Tables added on 2026-12-09, after an independent review of the write-up (ANALYSIS_PLAN.md, amendment 7).
+"""Tables added on 2026-12-09, after the two reviews of the write-up (ANALYSIS_PLAN.md, amendments 7 and 8).
 
 Every function returns the rows of one table of data/derived/. They read only the stored answers under data/raw/
 and tables that are already in data/derived/, so none of them needs IHME's files. Tables named posthoc_* answer
 questions raised after the results were known. list1_ranking, results_by_sex and gbd_disagreement_counts are
-analyses that the plan registered and the first write-up left out.
+analyses that the plan registered and the first write-up left out. posthoc_kazakhstan_by_age was added after the
+second review (amendment 8); the others after the first (amendment 7).
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-from cayll.deaths import group_deaths
+from cayll.deaths import AgeDeaths, group_deaths
 from cayll.groups import ICD10_DETAILED
 from cayll.server import RAW, ROOT, load, slug
 from cayll.tables import window_rows, year_ylls
@@ -33,6 +34,17 @@ SDR_PERIODS = {
     "pre_pandemic": list(range(2015, 2020)),
     "pandemic": [2020, 2021],
     "after_pandemic": [2022],
+}
+# Kazakhstan's two steps: 2008 is the last year before ill-defined causes rise, 2012 the last year of list 101 and
+# 2013 the first year of detailed codes. The groups are those that change level at one of the steps.
+KAZ_STEP_YEARS = (2008, 2012, 2013)
+KAZ_STEP_GROUPS = {
+    "circulatory": CIRCULATORY,
+    "ill_defined": ("ill_defined",),
+    "respiratory": ("respiratory",),
+    "digestive": ("digestive",),
+    "endocrine": ("diabetes", "other_endocrine"),
+    "all_other": ("all_other",),
 }
 # Children of each List 1 aggregate that has a remainder category (first and last code), read from Table 8 of the
 # WHO Mortality Database documentation through cayll.list1.remainders on 2026-12-09. Only list 101 needs them.
@@ -102,6 +114,44 @@ def death_shares() -> list[Row]:
                         "share_of_deaths": f"{value / float(answer['total']):.4f}",
                     }
                 )
+    return rows
+
+
+def age_bands(parts: list[AgeDeaths]) -> dict[str, float]:
+    """Deaths below age 75, from age 75, at 70-74 and at 75-79, added up over ``parts``; unspecified ages apart."""
+    for part in parts:
+        if part.groups and not {70, 75, 80} <= set(part.groups):
+            raise ValueError(f"The age groups {sorted(part.groups)} do not separate 70-74 and 75-79.")
+
+    def between(low: int, high: float) -> float:
+        return sum(deaths for part in parts for start, deaths in part.groups.items() if low <= start < high)
+
+    return {
+        "deaths": sum(part.total for part in parts),
+        "under_75": between(0, 75),
+        "age_75_and_over": between(75, float("inf")),
+        "age_70_74": between(70, 75),
+        "age_75_79": between(75, 80),
+        "unspecified_age": sum(part.unspecified for part in parts),
+    }
+
+
+def kazakhstan_by_age() -> list[Row]:
+    """Kazakhstan's registered deaths below and from age 75 in the groups that change level at its two steps.
+
+    Both sexes, for 2008, 2012 and 2013 (KAZ_STEP_YEARS). "circulatory" joins the three circulatory groups and
+    "endocrine" joins diabetes and other endocrine diseases; "all_other" is the residual group and "all_causes"
+    every registered death. The table shows at which ages the counts of each group move. It cannot show which
+    deaths moved from one group to another.
+    """
+    rows = []
+    for year in KAZ_STEP_YEARS:
+        icd_list, groups, answer = group_deaths("KAZ", year, "ALL")
+        cells = {name: [groups[g] for g in members] for name, members in KAZ_STEP_GROUPS.items()}
+        cells["all_causes"] = [AgeDeaths.from_answer(answer)]
+        for name, parts in cells.items():
+            bands = {band: f"{value:.0f}" for band, value in age_bands(parts).items()}
+            rows.append({"iso3": "KAZ", "year": year, "icd_list": icd_list, "group": name, **bands})
     return rows
 
 

@@ -1,12 +1,13 @@
-"""Build the tables added after the independent review of the write-up (ANALYSIS_PLAN.md, amendment 7).
+"""Build the tables added after the two reviews of the write-up (ANALYSIS_PLAN.md, amendments 7 and 8).
 
 Usage: uv run python scripts/posthoc_tables.py
 
 Run it after scripts/sections.py and scripts/sdr_ratios.py. It reads the stored answers under data/raw/ and the
 tables already in data/derived/ (the committed GBD comparison tables included), and needs no file from IHME.
 src/cayll/posthoc.py says what each table holds. sources.csv describes the answers stored on the machine the
-script runs on, so it lacks the row of IHME's life table where the GBD steps were not run. Before writing, the script checks that the List 1 categories of
-each country, window and sex add up to the registered deaths in data/derived/quality_by_window.csv.
+script runs on, so it lacks the row of IHME's life table where the GBD steps were not run. Before writing, the
+script checks that the List 1 categories of each country, window and sex add up to the registered deaths in
+data/derived/quality_by_window.csv.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from cayll import posthoc
 
 TABLES = {
     "posthoc_death_shares_by_year.csv": posthoc.death_shares,
+    "posthoc_kazakhstan_by_age.csv": posthoc.kazakhstan_by_age,
     "posthoc_covid_codes.csv": posthoc.covid_codes,
     "posthoc_sdr_all_cause_periods.csv": posthoc.sdr_periods,
     "posthoc_benchmarks.csv": posthoc.benchmarks,

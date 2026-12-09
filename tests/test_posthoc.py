@@ -52,3 +52,36 @@ def test_large_disagreements_are_counted_per_window_and_in_total(monkeypatch):
     window, total = posthoc.gbd_disagreement_counts()
     assert (window["groups_compared"], window["below_0_67"], window["above_1_5"]) == (3, 1, 1)
     assert total["iso3"] == "ALL" and total["large_disagreements"] == 2
+
+
+def by_age(deaths, unspecified=0.0):
+    starts = sorted(deaths)
+    ends = dict(zip(starts, [s - 1 for s in starts[1:]] + [None], strict=True))
+    return posthoc.AgeDeaths(groups=dict(deaths), ends=ends, unspecified=unspecified)
+
+
+def test_age_bands_split_at_75_and_keep_unspecified_ages_apart():
+    heart = by_age({0: 1, 65: 10, 70: 20, 75: 30, 80: 40, 85: 50}, unspecified=2)
+    other = by_age({0: 0, 65: 1, 70: 2, 75: 3, 80: 4, 85: 5})
+    bands = posthoc.age_bands([heart, other])
+    assert (bands["under_75"], bands["age_75_and_over"]) == (34, 132)
+    assert (bands["age_70_74"], bands["age_75_79"], bands["unspecified_age"]) == (22, 33, 2)
+    assert bands["deaths"] == bands["under_75"] + bands["age_75_and_over"] + bands["unspecified_age"]
+
+
+def test_age_bands_refuse_age_groups_that_do_not_separate_70_to_79():
+    with pytest.raises(ValueError):
+        posthoc.age_bands([by_age({0: 5, 65: 10, 75: 30})])
+
+
+def test_kazakhstan_by_age_joins_the_circulatory_and_the_endocrine_groups(monkeypatch):
+    names = {m for members in posthoc.KAZ_STEP_GROUPS.values() for m in members}
+    groups = {name: by_age({0: 1, 70: 2, 75: 3, 80: 4}) for name in names}
+    answer = {"age_groups": [{"age_start": s, "age_end": None, "deaths": d} for s, d in ((0, 50), (70, 60), (75, 70))]}
+    answer["age_groups"].append({"age_start": 80, "age_end": None, "deaths": 80})
+    answer["unspecified_age"] = 3
+    monkeypatch.setattr(posthoc, "group_deaths", lambda iso3, year, sex: ("101", groups, answer))
+    rows = {(r["year"], r["group"]): r for r in posthoc.kazakhstan_by_age()}
+    assert len(rows) == len(posthoc.KAZ_STEP_YEARS) * (len(posthoc.KAZ_STEP_GROUPS) + 1)
+    assert rows[(2012, "circulatory")]["age_75_and_over"] == "21" and rows[(2012, "endocrine")]["under_75"] == "6"
+    assert rows[(2013, "all_causes")]["deaths"] == "263" and rows[(2013, "all_causes")]["age_75_79"] == "70"
