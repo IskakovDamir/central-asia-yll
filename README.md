@@ -9,7 +9,7 @@ The write-up was revised twice on 2026-12-09. Each revision followed a review th
 - [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md) is the analysis plan, committed before the first stored answer was retrieved, with eight dated amendments at its end. Amendments 4, 7 and 8 are post hoc.
 - [data/](data/README.md) holds the manifest of every stored server answer, the UN WPP 2024 subset and the derived tables that the write-up quotes. Its README says what the records show and do not show, and what the manifest contains.
 - [figures/](figures) holds the six figures, drawn from the derived tables by `scripts/figures.py`.
-- `WRITEUP.md` and the Russian summary are rendered from the templates in [writeup/](writeup) by `scripts/render_writeup.py`. The script fills every result from the derived tables, tests each statement that counts or ranks against them, and rejects numbers typed by hand outside a short list of forms. [writeup/numbers.csv](writeup/numbers.csv) gives the source of each number and [writeup/claims.csv](writeup/claims.csv) the tested statements. CI fails if the text and the tables disagree.
+- `WRITEUP.md` and the Russian summary are rendered from the templates in [writeup/](writeup) by `scripts/render_writeup.py`. The script fills every result and every period of several years from the derived tables, tests the statements listed in [writeup/claims.csv](writeup/claims.csv) against them, and rejects numbers typed by hand outside a short list of forms. Statements outside that list are not tested. [writeup/numbers.csv](writeup/numbers.csv) gives the source of each number. CI fails if the text and the tables disagree.
 - [docs/gbd-request.md](docs/gbd-request.md) says how to ask IHME for the GBD files, which are not in the repository.
 
 ## Check it

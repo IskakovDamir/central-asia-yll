@@ -65,8 +65,9 @@ is the largest category of other circulatory deaths in Uzbekistan in every ICD-1
 highest in Kazakhstan,,results_by_sex.csv: column men_to_women_rate_ratio,True
 Circulatory disease leads for both sexes in every latest window except for women in Kazakhstan,,results_by_sex.csv: latest; column leading_group,True
 (Tajikistan's latest window),,gbd_comparison_spearman.csv: column spearman,True
-its latest rate is,его последний уровень составит,"quality_by_window.csv and section7_within.csv: TKM, all_causes; completeness falls, and the rate divided by completeness still falls",True
+in the early windows of Kazakhstan and Uzbekistan,,gbd_disagreement_counts.csv: the windows with the fewest large disagreements,True
 eleven further causes,,"sdr_ratios.csv: 15 measures, of which the text reports four; column ratio_to_carinfonet",True
+its latest rate is,его последний уровень составит,"quality_by_window.csv and section7_within.csv: TKM, all_causes; completeness falls, and the rate divided by completeness still falls",True
 in every country and window,,gbd_comparison.csv: other_circulatory,True
 reverses one usable change for both sexes,,"section9_differences.csv: pre_pandemic, sign of rate change, sex=ALL",True
 for Turkmenistan's men,,section9_rank_correlations.csv: ill_defined_spread; column spearman,True

@@ -437,6 +437,8 @@ def per_registered_death(c: str, window: str) -> Callable:
 
 add("tkm_adjusted_ratio_all_causes", both(per_registered_death("TKM", "latest"), per_registered_death("TKM", "early"),
                                           divide, "ratio"), r2)  # fmt: skip
+add("gbd_large_min", lambda: agg(GD, "large_disagreements", min, "minimum over countries and windows",
+                                 lambda r: r["iso3"] != "ALL"), n0)  # fmt: skip
 add("gbd_rho_min", lambda: agg(GS, "spearman", min, "minimum over countries and windows", lambda r: True), r2)
 add("gbd_rho_max", lambda: agg(GS, "spearman", max, "maximum over countries and windows", lambda r: True), r2)
 add("gbd_othercirc_min", lambda: agg(G, "ratio", min, "minimum over group=other_circulatory",
@@ -509,6 +511,11 @@ add("who_files", lambda: (float(len(rows(SRC, source="WHO Mortality Database")))
 add("who_files_date", who_files_date)
 
 
+add("claims_tested", lambda: (float(len(CLAIMS)), "writeup/claims.csv: number of rows (statements tested)"), n0)
+add("claims_tested_ru", lambda: (float(sum(bool(ru) for _, ru, _, _ in CLAIMS)),
+                                 "writeup/claims.csv: rows with a phrase of the Russian summary"), n0)  # fmt: skip
+
+
 def undiscussed_measures() -> set[str]:
     """The HFA-MDB measures of sdr_ratios.csv whose ratios the text does not report (it reports four)."""
     return {r["measure"] for r in table(S)} - {"HFAMDB_113", "HFAMDB_275", "HFAMDB_377", "HFAMDB_782"}
@@ -526,6 +533,7 @@ def fmt(value: str, how: Callable[[float], str]) -> str:
 
 def table_results() -> tuple[str, str]:
     """The table at the top: one column per country."""
+    early = cell(Q, "years", iso3="KAZ", window="early", sex="ALL")
     # GBD 2023 ends in 2023, so the GBD row covers fewer years than the latest window of some countries.
     short = [c for c in C if cell(G, "years", iso3=c, window="latest", group="all_causes")
              != cell(Q, "years", iso3=c, window="latest", sex="ALL")]  # fmt: skip
@@ -538,17 +546,17 @@ def table_results() -> tuple[str, str]:
     labels = {
         "en": ["Latest window", "Registered deaths as a share of the UN's estimate, latest window",
                gbd_en,
-               "Largest cause group by YLL in 1991-1995, circulatory disease as one group",
+               f"Largest cause group by YLL in {early}, circulatory disease as one group",
                "Largest cause group by YLL in the latest window, circulatory disease as one group",
-               "Age-standardised YLL rate, latest window as a share of 1991-1995",
-               "All-cause death rate relative to the WHO European Region, 1991-1995",
+               f"Age-standardised YLL rate, latest window as a share of {early}",
+               f"All-cause death rate relative to the WHO European Region, {early}",
                "The same in the last years before 2020", "Main caveat"],
         "ru": ["Последний период", "Зарегистрированные смерти как доля оценки ООН, последний период",
                gbd_ru,
-               "Крупнейшая группа причин по потерянным годам в 1991-1995 годах (болезни кровообращения одной группой)",
+               f"Крупнейшая группа причин по потерянным годам в {early} годах (болезни кровообращения одной группой)",
                "Крупнейшая группа причин в последнем периоде (болезни кровообращения одной группой)",
-               "Стандартизованный показатель потерянных лет: последний период как доля уровня 1991-1995 годов",
-               "Смертность от всех причин относительно Европейского региона ВОЗ, 1991-1995 годы",
+               f"Стандартизованный показатель потерянных лет: последний период как доля уровня {early} годов",
+               f"Смертность от всех причин относительно Европейского региона ВОЗ, {early} годы",
                "То же в последние годы до 2020 года", "Главная оговорка"],
     }[LANG]  # fmt: skip
     caveats = {
@@ -1027,15 +1035,19 @@ claim("Circulatory disease leads for both sexes in every latest window except fo
 claim("(Tajikistan's latest window)", "",
       lambda: min(table(GS), key=lambda r: float(r["spearman"]))["iso3"] == "TJK"
       and min(table(GS), key=lambda r: float(r["spearman"]))["window"] == "latest", f"{GS}: column spearman")  # fmt: skip
+claim("in the early windows of Kazakhstan and Uzbekistan", "",
+      lambda: {(r["iso3"], r["window"]) for r in table(GD) if r["iso3"] != "ALL" and r["large_disagreements"]
+               == min(x["large_disagreements"] for x in table(GD) if x["iso3"] != "ALL")}
+      == {("KAZ", "early"), ("UZB", "early")}, f"{GD}: the windows with the fewest large disagreements")  # fmt: skip
+claim("eleven further causes", "",
+      lambda: len(undiscussed_measures()) == 11 and len({r["measure"] for r in table(S)}) == 15
+      and all(r["ratio_to_carinfonet"] != "" for r in rows(S, measure="HFAMDB_113")),
+      f"{S}: 15 measures, of which the text reports four; column ratio_to_carinfonet")  # fmt: skip
 claim("its latest rate is", "его последний уровень составит",
       lambda: value(Q, "completeness", iso3="TKM", window="latest", sex="ALL")
       < value(Q, "completeness", iso3="TKM", window="early", sex="ALL")
       and NUMBERS["tkm_adjusted_ratio_all_causes"][0]()[0] < 1,
       f"{Q} and {W}: TKM, all_causes; completeness falls, and the rate divided by completeness still falls")  # fmt: skip
-claim("eleven further causes", "",
-      lambda: len(undiscussed_measures()) == 11 and len({r["measure"] for r in table(S)}) == 15
-      and all(r["ratio_to_carinfonet"] != "" for r in rows(S, measure="HFAMDB_113")),
-      f"{S}: 15 measures, of which the text reports four; column ratio_to_carinfonet")  # fmt: skip
 claim("in every country and window", "",
       lambda: all(float(r["ratio"]) > 1.5 for r in rows(G, group="other_circulatory")), f"{G}: other_circulatory")  # fmt: skip
 claim("reverses one usable change for both sexes", "",
@@ -1082,11 +1094,25 @@ TYPED = [  # (pattern, what it is and where it comes from); patterns are applied
     (r"\babove 1\b", "the ratio at which two rates are equal"),
     (r"\b13th\b", "Aimyshev et al. 2025 (Sources)"),
     (r"\b40\.39%|\b33\.38%", "Akhmedullin et al. 2026 (Sources)"),
-    (
-        r"\b(?:19|20)\d\ds?(?:-(?:19|20)\d\d)?\b",
-        "a year, a decade or a range of years that labels a value or names a source",
-    ),
-]
+    (r"\b2000-2023\b", "the years in the title of WHO's methods paper (Sources)"),
+    (r"\b2014-2022\b", "the years of the records analysed by Aimyshev et al. 2025 and Akhmedullin et al. 2026"),
+    (r"(?<![\d-])(?:19|20)\d\ds?(?![\d-])", "a single year or a decade that labels a value or names a source"),
+]  # a range of years is no allowed form: apart from the two ranges of cited sources it is filled from the tables
+
+
+def key_years_not_typed(template: str) -> list[str]:
+    """Placeholders whose name holds a year that is not typed in the same paragraph, as "key (year)".
+
+    A placeholder such as {{kaz_circ_2008}} is read from the table row of 2008, so the sentence around it must name
+    2008. The check is by paragraph and cannot tell which of two years of a paragraph stands beside which value.
+    """
+    missing = []
+    for paragraph in template.split("\n"):
+        typed = set(re.findall(r"(?<![\d_])(?:19|20)\d\d(?!\d)", re.sub(r"\{\{[a-z0-9_]+\}\}", " ", paragraph)))
+        for key in dict.fromkeys(re.findall(r"\{\{([a-z0-9_]+)\}\}", paragraph)):
+            missing += [f"{key} ({year})" for year in re.findall(r"(?<=_)(?:19|20)\d\d(?![0-9])", key)
+                        if year not in typed]  # fmt: skip
+    return missing
 
 
 def typed_numbers(template: str) -> list[str]:

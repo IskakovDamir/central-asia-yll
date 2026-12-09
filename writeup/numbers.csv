@@ -1,6 +1,8 @@
 key,value,raw,source
 bench_agree,8,8.0,posthoc_benchmarks.csv: rows with benchmarks_agree
 bench_total,10,10.0,posthoc_benchmarks.csv: number of rows
+claims_tested,75,75.0,writeup/claims.csv: number of rows (statements tested)
+claims_tested_ru,20,20.0,writeup/claims.csv: rows with a phrase of the Russian summary
 early_years,1991-1995,'1991-1995',"quality_by_window.csv: iso3=KAZ, window=early, sex=ALL; column years"
 first_retrieved,07:39,'07:39',data/manifest.csv: earliest retrieved_at (UTC)
 first_year,1991,'1991',quality_by_year.csv: first year with data
@@ -9,6 +11,7 @@ gbd_below,37,37.0,gbd_disagreement_counts.csv: iso3=ALL; column below_0_67
 gbd_compared,134,134.0,gbd_disagreement_counts.csv: iso3=ALL; column groups_compared
 gbd_groups_mapped,14,14.0,gbd_comparison.csv: number of distinct groups other than all_causes
 gbd_large,49,49.0,gbd_disagreement_counts.csv: iso3=ALL; column large_disagreements
+gbd_large_min,1,1.0,gbd_disagreement_counts.csv: minimum over countries and windows; column large_disagreements
 gbd_othercirc_max,5.72,5.716,gbd_comparison.csv: maximum over group=other_circulatory; column ratio
 gbd_othercirc_min,1.66,1.66,gbd_comparison.csv: minimum over group=other_circulatory; column ratio
 gbd_rho_max,0.96,0.956,gbd_comparison_spearman.csv: maximum over countries and windows; column spearman
@@ -47,7 +50,6 @@ kaz_g_2024,19.1%,0.1912,"posthoc_nervous_system.csv: iso3=KAZ, year=2024, sex=AL
 kaz_gbd_all_latest,1.02,1.017,"gbd_comparison.csv: iso3=KAZ, window=latest, group=all_causes; column ratio"
 kaz_gbd_covid_latest,0.26,0.261,"gbd_comparison.csv: iso3=KAZ, window=latest, group=covid; column ratio"
 kaz_gbd_ihd_latest,0.47,0.474,"gbd_comparison.csv: iso3=KAZ, window=latest, group=ihd; column ratio"
-kaz_gbd_large_early,1,1.0,"gbd_disagreement_counts.csv: iso3=KAZ, window=early; column large_disagreements"
 kaz_illdef_2008,5.5%,0.05509934121776486,"ratio of [posthoc_death_shares_by_year.csv: iso3=KAZ, year=2008, group=ill_defined; column deaths] and [posthoc_death_shares_by_year.csv: iso3=KAZ, year=2008, group=all_causes; column deaths]"
 kaz_illdef_2012,22.2%,0.22235442329227323,"ratio of [posthoc_death_shares_by_year.csv: iso3=KAZ, year=2012, group=ill_defined; column deaths] and [posthoc_death_shares_by_year.csv: iso3=KAZ, year=2012, group=all_causes; column deaths]"
 kaz_illdef_2013,6.6%,0.06608640770286435,"ratio of [posthoc_death_shares_by_year.csv: iso3=KAZ, year=2013, group=ill_defined; column deaths] and [posthoc_death_shares_by_year.csv: iso3=KAZ, year=2013, group=all_causes; column deaths]"
@@ -298,4 +300,6 @@ who_files_date,2 September 2026,'2 September 2026',sources.csv: Last-Modified da
 (typed by hand),\babove 1\b,,the ratio at which two rates are equal
 (typed by hand),\b13th\b,,Aimyshev et al. 2025 (Sources)
 (typed by hand),\b40\.39%|\b33\.38%,,Akhmedullin et al. 2026 (Sources)
-(typed by hand),\b(?:19|20)\d\ds?(?:-(?:19|20)\d\d)?\b,,"a year, a decade or a range of years that labels a value or names a source"
+(typed by hand),\b2000-2023\b,,the years in the title of WHO's methods paper (Sources)
+(typed by hand),\b2014-2022\b,,the years of the records analysed by Aimyshev et al. 2025 and Akhmedullin et al. 2026
+(typed by hand),(?<![\d-])(?:19|20)\d\ds?(?![\d-]),,a single year or a decade that labels a value or names a source

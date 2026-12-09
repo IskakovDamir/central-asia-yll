@@ -12,7 +12,12 @@ Three things tie the text to the tables, and both modes run all three (src/cayll
 2. A sentence that counts or ranks is listed in CLAIMS with the exact phrase that states it and a test against the
    tables. The render fails if the test fails or the phrase is no longer in the template. writeup/claims.csv lists
    them.
-3. A number typed into a template by hand must match one of the forms in TYPED. Anything else fails.
+3. A number typed into a template by hand must match one of the forms in TYPED. Anything else fails. A range of
+   years is no such form, so every period comes from a table. A placeholder whose name holds a year, such as
+   {{kaz_circ_2008}}, must stand in a paragraph that names that year.
+
+Statements that are not in CLAIMS are not tested: the script cannot tell whether a sentence without a count or a
+rank says more than its numbers support.
 """
 
 from __future__ import annotations
@@ -24,7 +29,7 @@ from pathlib import Path
 
 from cayll import writeup
 from cayll.server import ROOT
-from cayll.writeup import CLAIMS, DOCUMENTS, NUMBERS, TABLES, TYPED, style, typed_numbers
+from cayll.writeup import CLAIMS, DOCUMENTS, NUMBERS, TABLES, TYPED, key_years_not_typed, style, typed_numbers
 
 LOG = ROOT / "writeup" / "numbers.csv"
 CLAIMS_LOG = ROOT / "writeup" / "claims.csv"
@@ -36,6 +41,11 @@ def render(lang: str) -> tuple[str, list[dict[str, str]]]:
     stray = typed_numbers(template)
     if stray:
         raise SystemExit(f"{DOCUMENTS[lang][0].name}: numbers typed by hand that TYPED does not allow: {stray}")
+    unnamed = key_years_not_typed(template)
+    if unnamed:
+        raise SystemExit(
+            f"{DOCUMENTS[lang][0].name}: placeholders of a year that their paragraph does not name: {unnamed}"
+        )
     values: dict[str, str] = {}
     log = []
     for key in sorted(set(re.findall(r"\{\{([a-z0-9_]+)\}\}", template))):
