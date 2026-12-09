@@ -1,7 +1,8 @@
 """The comparison with GBD 2023 of ANALYSIS_PLAN.md section 8, as made precise by amendment 5.
 
-GBD files stay outside the repository (IHME's user agreement); their default location is the workspace folder
-gbd-data/ next to this repository's parent, and scripts take another path as an argument.
+GBD files stay outside the repository (IHME's user agreement). docs/gbd-request.md describes the two GBD Results
+requests and the reference life table, so that anyone can ask IHME for the same files; scripts take the folder that
+holds the exports as an argument.
 """
 
 from __future__ import annotations
@@ -10,13 +11,10 @@ import csv
 from collections import defaultdict
 from pathlib import Path
 
-from cayll.server import ROOT
+from cayll.server import RAW, ROOT
 
-GBD_DIR = ROOT.parents[1] / "gbd-data"
-EXPORTS = (
-    "results-c10e059f/extracted/IHME-GBD_2023_DATA-c10e059f-1.csv",  # 1991-1995
-    "results-8f951e21/extracted/IHME-GBD_2023_DATA-8f951e21-1.csv",  # 2011-2023
-)
+GBD_DIR = ROOT.parents[1] / "gbd-data"  # where the author keeps the files; any other folder can be passed instead
+EXPORT_PATTERN = "IHME-GBD_2023_DATA-*.csv"  # the name IHME gives every GBD 2023 Results export
 LOCATIONS = {"Kazakhstan": "KAZ", "Kyrgyzstan": "KGZ", "Tajikistan": "TJK", "Turkmenistan": "TKM", "Uzbekistan": "UZB"}
 
 # Amendment 5, item 1: each compared group as signed GBD causes.
@@ -44,11 +42,22 @@ MAPPING: dict[str, list[tuple[int, str]]] = {
 NOT_COMPARED = ("infectious", "other_endocrine", "ill_defined", "other_external", "all_other")
 
 
+def has_gbd_life_table_answers() -> bool:
+    """Whether the YLL answers computed with IHME's reference life table are stored (scripts/pull_yll.py --gbd)."""
+    return (RAW / "yll" / "gbd").is_dir()
+
+
 def load_gbd_numbers(gbd_dir: Path = GBD_DIR) -> dict[tuple[str, int, str], tuple[float, float, float]]:
-    """GBD YLL numbers, all ages, both sexes: (iso3, year, cause name) -> (value, lower, upper)."""
+    """GBD YLL numbers, all ages, both sexes: (iso3, year, cause name) -> (value, lower, upper).
+
+    Reads every GBD 2023 Results export found under ``gbd_dir`` (docs/gbd-request.md lists the two requests).
+    """
+    exports = sorted(gbd_dir.rglob(EXPORT_PATTERN)) if gbd_dir.is_dir() else []
+    if not exports:
+        raise FileNotFoundError(f"no GBD Results export ({EXPORT_PATTERN}) under {gbd_dir}; see docs/gbd-request.md")
     out: dict[tuple[str, int, str], tuple[float, float, float]] = {}
-    for name in EXPORTS:
-        with (gbd_dir / name).open(newline="", encoding="utf-8") as handle:
+    for path in exports:
+        with path.open(newline="", encoding="utf-8") as handle:
             for row in csv.DictReader(handle):
                 if row["metric_name"] != "Number" or row["age_name"] != "All ages" or row["sex_name"] != "Both":
                     continue

@@ -14,6 +14,7 @@ from __future__ import annotations
 import csv
 import sys
 
+from cayll.gbd import has_gbd_life_table_answers
 from cayll.server import ROOT
 from cayll.tables import measures, window_rows, year_ylls
 from cayll.years import WINDOWS
@@ -31,6 +32,8 @@ def registered() -> dict[tuple[str, int, str], tuple[str, float]]:
 
 
 def main(table: str) -> None:
+    if table == "gbd" and not has_gbd_life_table_answers():
+        raise SystemExit("no answers under data/raw/yll/gbd; run scripts/pull_yll.py --gbd first (docs/gbd-request.md)")
     population = wpp_population()
     reg = registered()
     by_year = year_ylls(table)
