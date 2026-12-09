@@ -1,5 +1,5 @@
 phrase_en,phrase_ru,tested_against,holds
-Circulatory disease takes the largest share of YLL in all five latest windows,болезни системы кровообращения отнимают больше всего лет жизни во всех пяти странах,"posthoc_shares_circulatory_combined.csv: rank 1, latest, sex=ALL",True
+Circulatory disease takes the largest share of YLL in all five latest windows,именно они отнимают больше всего лет жизни во всех пяти странах,"posthoc_shares_circulatory_combined.csv: rank 1, latest, sex=ALL",True
 In the latest windows circulatory disease comes first in every country,,"posthoc_shares_circulatory_combined.csv: rank 1, latest, sex=ALL",True
 "respiratory diseases led in Tajikistan, Turkmenistan and Uzbekistan, and circulatory disease led in Kazakhstan and Kyrgyzstan","в Таджикистане, Туркменистане и Узбекистане на первом месте были болезни органов дыхания, а в Казахстане и Кыргызстане болезни системы кровообращения","posthoc_shares_circulatory_combined.csv: rank 1, early, sex=ALL",True
 just ahead of respiratory diseases,,"posthoc_shares_circulatory_combined.csv: KGZ, early, rank 2",True
@@ -65,6 +65,7 @@ is the largest category of other circulatory deaths in Uzbekistan in every ICD-1
 highest in Kazakhstan,,results_by_sex.csv: column men_to_women_rate_ratio,True
 Circulatory disease leads for both sexes in every latest window except for women in Kazakhstan,,results_by_sex.csv: latest; column leading_group,True
 (Tajikistan's latest window),,gbd_comparison_spearman.csv: column spearman,True
+eleven further causes,,"sdr_ratios.csv: 15 measures, of which the text reports four; column ratio_to_carinfonet",True
 in every country and window,,gbd_comparison.csv: other_circulatory,True
 reverses one usable change for both sexes,,"section9_differences.csv: pre_pandemic, sign of rate change, sex=ALL",True
 for Turkmenistan's men,,section9_rank_correlations.csv: ill_defined_spread; column spearman,True

@@ -48,7 +48,7 @@ The rows are 9,531 answers for deaths by age (435 all-cause answers, one per cou
 
 ## Derived tables
 
-`derived/` holds the tables that the write-up quotes, computed from the stored answers and the WPP subset. Tables whose name starts with `posthoc_` were added after results were known. The last group below was added on 2026-12-09 after an independent review (amendment 7), by `scripts/posthoc_tables.py` unless another script is named.
+`derived/` holds the tables that the write-up quotes, computed from the stored answers and the WPP subset. Tables whose name starts with `posthoc_` were added after results were known. The last group below was added on 2026-12-09 after the two reviews of the write-up, both made by an AI model (Claude) at the author's request (amendments 7 and 8), by `scripts/posthoc_tables.py` unless another script is named.
 
 Tables of the registered analysis:
 

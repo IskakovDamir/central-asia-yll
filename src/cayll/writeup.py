@@ -498,6 +498,11 @@ add("who_files", lambda: (float(len(rows(SRC, source="WHO Mortality Database")))
 add("who_files_date", who_files_date)
 
 
+def undiscussed_measures() -> set[str]:
+    """The HFA-MDB measures of sdr_ratios.csv whose ratios the text does not report (it reports four)."""
+    return {r["measure"] for r in table(S)} - {"HFAMDB_113", "HFAMDB_275", "HFAMDB_377", "HFAMDB_782"}
+
+
 # --- tables of the text ----------------------------------------------------------------------------------------
 def markdown(header: list[str], body: list[list[str]]) -> str:
     lines = [header, ["---"] * len(header), *body]
@@ -514,14 +519,14 @@ def table_results() -> tuple[str, str]:
         "en": ["Latest window", "Registered deaths as a share of the UN's estimate, latest window",
                "Registered YLL as a share of GBD's estimate, latest window",
                "Largest cause group by YLL in 1991-1995, circulatory disease as one group",
-               "Largest cause group by YLL in the latest window",
+               "Largest cause group by YLL in the latest window, circulatory disease as one group",
                "Age-standardised YLL rate, latest window as a share of 1991-1995",
                "All-cause death rate relative to the WHO European Region, 1991-1995",
                "The same in the last years before 2020", "Main caveat"],
         "ru": ["Последний период", "Зарегистрированные смерти как доля оценки ООН, последний период",
                "Потерянные годы по зарегистрированным смертям как доля оценки GBD, последний период",
                "Крупнейшая группа причин по потерянным годам в 1991-1995 годах (болезни кровообращения одной группой)",
-               "Крупнейшая группа причин в последнем периоде",
+               "Крупнейшая группа причин в последнем периоде (болезни кровообращения одной группой)",
                "Стандартизованный показатель потерянных лет: последний период как доля уровня 1991-1995 годов",
                "Смертность от всех причин относительно Европейского региона ВОЗ, 1991-1995 годы",
                "То же в последние годы до 2020 года", "Главная оговорка"],
@@ -749,7 +754,7 @@ def list1_rank(c: str, code: str) -> str:
 EARLY_LEADERS = {"KAZ": "circulatory", "KGZ": "circulatory", "TJK": "respiratory", "TKM": "respiratory",
                  "UZB": "respiratory"}  # fmt: skip
 claim("Circulatory disease takes the largest share of YLL in all five latest windows",
-      "болезни системы кровообращения отнимают больше всего лет жизни во всех пяти странах",
+      "именно они отнимают больше всего лет жизни во всех пяти странах",
       lambda: all(first(c, "latest") == "circulatory" for c in C), f"{YC}: rank 1, latest, sex=ALL")  # fmt: skip
 claim("In the latest windows circulatory disease comes first in every country", "",
       lambda: all(first(c, "latest") == "circulatory" for c in C), f"{YC}: rank 1, latest, sex=ALL")  # fmt: skip
@@ -1002,6 +1007,10 @@ claim("Circulatory disease leads for both sexes in every latest window except fo
 claim("(Tajikistan's latest window)", "",
       lambda: min(table(GS), key=lambda r: float(r["spearman"]))["iso3"] == "TJK"
       and min(table(GS), key=lambda r: float(r["spearman"]))["window"] == "latest", f"{GS}: column spearman")  # fmt: skip
+claim("eleven further causes", "",
+      lambda: len(undiscussed_measures()) == 11 and len({r["measure"] for r in table(S)}) == 15
+      and all(r["ratio_to_carinfonet"] != "" for r in rows(S, measure="HFAMDB_113")),
+      f"{S}: 15 measures, of which the text reports four; column ratio_to_carinfonet")  # fmt: skip
 claim("in every country and window", "",
       lambda: all(float(r["ratio"]) > 1.5 for r in rows(G, group="other_circulatory")), f"{G}: other_circulatory")  # fmt: skip
 claim("reverses one usable change for both sexes", "",
