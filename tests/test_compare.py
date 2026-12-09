@@ -1,4 +1,4 @@
-from cayll.compare import between, usable, within
+from cayll.compare import KAZ_UNRELIABLE, between, usable, within
 
 
 def window_row(iso3, window, years, group, rate, share="0.5000", rank=1, sex="ALL"):
@@ -43,3 +43,19 @@ def test_within_marks_rate_change_unusable_when_either_window_is_low():
     assert row["rate_difference"] == "-20.00" and row["rate_ratio"] == "0.800"
     assert row["rate_change_usable"] is False
     assert usable({"completeness_class": "moderate"}) and not usable({"completeness_class": "low"})
+
+
+def test_kazakhstan_groups_touched_by_the_coding_changes_are_flagged():
+    rows = [
+        window_row(iso3, window, years, group, 100.0)
+        for iso3 in ("KAZ", "UZB")
+        for window, years in (("early", "1991-1995"), ("latest", "2020-2024"))
+        for group in ("respiratory", "neoplasms")
+    ]
+    q = {}
+    for iso3 in ("KAZ", "UZB"):
+        q |= quality_row(iso3, "1991-1995", "high") | quality_row(iso3, "2020-2024", "high")
+    flagged = {(r["iso3"], r["group"]) for r in within(rows, q) if r["unreliable_coding_change"]}
+    assert flagged == {("KAZ", "respiratory")}
+    assert {"ill_defined", "respiratory", "digestive", "diabetes"} <= set(KAZ_UNRELIABLE)  # amendment 7
+    assert {"ihd", "cerebrovascular", "other_circulatory", "all_other"} <= set(KAZ_UNRELIABLE)  # amendment 4

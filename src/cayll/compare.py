@@ -15,7 +15,19 @@ from cayll.groups import GROUP_ORDER
 from cayll.server import ROOT
 
 Row = dict[str, Any]
-KAZ_UNRELIABLE = ("ihd", "cerebrovascular", "other_circulatory", "all_other")  # amendment 4
+# Kazakhstan's groups whose change between the windows is not read as real. Amendment 4 named the three circulatory
+# groups and the residual group. Amendment 7 adds the four groups whose share of deaths steps at the 2012 to 2013
+# change of cause list: ill-defined causes fall and respiratory diseases, digestive diseases and diabetes rise.
+KAZ_UNRELIABLE = (
+    "ihd",
+    "cerebrovascular",
+    "other_circulatory",
+    "all_other",
+    "ill_defined",
+    "respiratory",
+    "digestive",
+    "diabetes",
+)
 
 
 def quality() -> dict[tuple[str, str, str], Row]:
