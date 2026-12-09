@@ -650,8 +650,7 @@ claim("Kazakhstan's latest window sits just below the 10% caveat line", "",
       lambda: 0.09 < value(Q, "ill_defined_share", iso3="KAZ", window="latest", sex="ALL") < 0.10,
       f"{Q}: KAZ, latest")  # fmt: skip
 claim("Until 2012 Kazakhstan's data use the condensed list 101, and from 2013 they use detailed ICD-10 codes", "",
-      lambda: all(r["icd_list"] == ("101" if int(r["year"]) <= 2012 else r["icd_list"].replace("101", "103"))
-                  and r["icd_list"] in ("101", "103", "104")
+      lambda: all((r["icd_list"] == "101") == (int(r["year"]) <= 2012) and r["icd_list"] in ("101", "103", "104")
                   for r in rows(QY, iso3="KAZ", sex="ALL") if int(r["year"]) >= 2004),
       f"{QY}: KAZ; column icd_list")  # fmt: skip
 claim("Tajikistan, whose data have three-character codes", "",
