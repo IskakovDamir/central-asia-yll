@@ -307,6 +307,28 @@ for c in ("KAZ", "TKM", "UZB"):
                                                 group="all_causes"), n0)  # fmt: skip
     add(f"{k}_adjusted_all_causes", lambda c=c: one(BS, "adjusted_rate", variant="latest", iso3=c,
                                                     group="all_causes"), n0)  # fmt: skip
+for c in ("KAZ", "KGZ", "TKM", "UZB"):
+    add(f"{c.lower()}_same_adjusted_all_causes", lambda c=c: one(BS, "adjusted_rate", variant="same_years", iso3=c,
+                                                                 group="all_causes"), n0)  # fmt: skip
+    add(f"{c.lower()}_same_transport", lambda c=c: one(BS, "standardised_rate", variant="same_years", iso3=c,
+                                                       group="transport"), n0)  # fmt: skip
+    add(f"{c.lower()}_same_adjusted_transport", lambda c=c: one(BS, "adjusted_rate", variant="same_years", iso3=c,
+                                                                group="transport"), n0)  # fmt: skip
+add("kgz_same_all_causes", lambda: one(BS, "standardised_rate", variant="same_years", iso3="KGZ", group="all_causes"),
+    n0)  # fmt: skip
+add("kgz_same_completeness", lambda: one(BS, "completeness", variant="same_years", iso3="KGZ", group="all_causes"), r2)
+add("same_years", lambda: text(BS, "years", variant="same_years", iso3="KAZ", group="all_causes"))
+
+
+def lead(first: tuple[str, str, str], second: tuple[str, str, str]) -> Callable:
+    """By how much the all-cause rate of one (variant, column, country) exceeds that of another, as a share."""
+    cells = [lambda v=v: one(BS, v[1], variant=v[0], iso3=v[2], group="all_causes") for v in (first, second)]
+    return both(cells[0], cells[1], lambda a, b: a / b - 1, "relative difference")
+
+
+add("kaz_tkm_same_gap", lead(("same_years", "standardised_rate", "KAZ"), ("same_years", "standardised_rate", "TKM")),
+    pct)  # fmt: skip
+add("uzb_kaz_adjusted_gap", lead(("latest", "adjusted_rate", "UZB"), ("latest", "adjusted_rate", "KAZ")), pct)
 
 # --- regional comparison ---------------------------------------------------------------------------------------
 S, SP = "sdr_ratios.csv", "posthoc_sdr_all_cause_periods.csv"
@@ -589,7 +611,28 @@ def table_list1_top() -> tuple[str, str]:
         f"{L1}: sex=ALL, ranks 1 to 4; columns code, icd10, share_of_deaths")  # fmt: skip
 
 
+VERSIONS = [("latest", "standardised_rate"), ("latest", "adjusted_rate"), ("same_years", "standardised_rate"),
+            ("same_years", "adjusted_rate")]  # fmt: skip
+
+
+def table_between_versions() -> tuple[str, str]:
+    """The all-cause age-standardised YLL rate in the four versions of the between-country comparison."""
+    countries = [c for c in C if rows(BS, variant="same_years", iso3=c, group="all_causes")]
+    body = []
+    for variant, column in VERSIONS:
+        years = {cell(BS, "years", variant=variant, iso3=c, group="all_causes") for c in countries}
+        label = "Latest windows" if variant == "latest" else f"Same years, {min(years)}"
+        line = [f"{label}, {'as registered' if column == 'standardised_rate' else 'divided by completeness'}"]
+        for c in countries:
+            r = rows(BS, variant=variant, iso3=c, group="all_causes")[0]
+            line.append(fmt(r[column], n0) if r["included"] == "True" else "below the rule")
+        body.append(line)
+    return markdown(["Version", *(COUNTRY[LANG][c] for c in countries)], body), (
+        f"{BS}: group=all_causes; columns standardised_rate, adjusted_rate, included")  # fmt: skip
+
+
 TABLES = {
+    "table_between_versions": table_between_versions,
     "table_results": table_results,
     "table_benchmarks": table_benchmarks,
     "table_covid_codes": table_covid_codes,
@@ -616,14 +659,21 @@ def value(name: str, column: str, **where: str) -> float:
     return float(cell(name, column, **where))
 
 
-def orders(group: str) -> set[tuple[str, ...]]:
-    """The order of Kazakhstan, Turkmenistan and Uzbekistan by rate in the four versions of the comparison."""
-    found = set()
-    for variant in ("latest", "same_years"):
-        for column in ("standardised_rate", "adjusted_rate"):
-            rate = {c: value(BS, column, variant=variant, iso3=c, group=group) for c in ("KAZ", "TKM", "UZB")}
-            found.add(tuple(sorted(rate, key=lambda c: -rate[c])))
+def versions(group: str, among: tuple[str, ...] = tuple(C)) -> list[tuple[str, ...]]:
+    """The countries by falling rate in each of the four versions of the between-country comparison.
+
+    A version holds every country of ``among`` that meets the completeness rule on its years: the latest windows or
+    the same years, each with the rate as registered and with the rate divided by completeness.
+    """
+    found = []
+    for variant, column in VERSIONS:
+        rate = {r["iso3"]: float(r[column]) for r in rows(BS, variant=variant, group=group, included="True")
+                if r["iso3"] in among}  # fmt: skip
+        found.append(tuple(sorted(rate, key=lambda c: -rate[c])))
     return found
+
+
+THREE = ("KAZ", "TKM", "UZB")  # the countries whose latest window meets the completeness rule
 
 
 def period_years(c: str, period: str) -> list[str]:
@@ -772,24 +822,47 @@ claim("Kyrgyzstan's rates would be comparable under the GBD benchmark", "",
 claim("Uzbekistan's fall holds under the UN-based rule only", "",
       lambda: [(r["completeness_usable"], r["gbd_ratio_usable"]) for r in rows(BM, iso3="UZB")]
       == [("True", "True"), ("True", "False")], f"{BM}: UZB")  # fmt: skip
-claim("no ordering of Kazakhstan, Turkmenistan and Uzbekistan by all-cause YLL rate survives two post hoc checks",
-      "этот порядок неустойчив", lambda: len(orders("all_causes")) > 1, f"{BS}: all_causes, four versions")  # fmt: skip
-claim("so the earlier lead of Turkmenistan came from comparing different periods", "",
-      lambda: value(BS, "standardised_rate", variant="same_years", iso3="KAZ", group="all_causes")
-      > value(BS, "standardised_rate", variant="same_years", iso3="TKM", group="all_causes"),
-      f"{BS}: same_years, all_causes")  # fmt: skip
-claim("which reverses those two", "",
-      lambda: value(BS, "adjusted_rate", variant="latest", iso3="UZB", group="all_causes")
-      > value(BS, "adjusted_rate", variant="latest", iso3="KAZ", group="all_causes")
-      and value(BS, "standardised_rate", variant="latest", iso3="KAZ", group="all_causes")
-      > value(BS, "standardised_rate", variant="latest", iso3="UZB", group="all_causes"), f"{BS}: latest, all_causes")  # fmt: skip
-claim("Kazakhstan has the highest rate of the three for transport injuries", "",
-      lambda: all({o[0] for o in orders(g)} == {"KAZ"} for g in ("transport", "suicide")),
-      f"{BS}: transport and suicide, four versions")  # fmt: skip
-claim("Kazakhstan has the lowest rate of ischaemic heart disease", "",
-      lambda: {o[-1] for o in orders("ihd")} == {"KAZ"}, f"{BS}: ihd, four versions")  # fmt: skip
-claim("Uzbekistan has the highest rate of other circulatory diseases", "",
-      lambda: {o[0] for o in orders("other_circulatory")} == {"UZB"}, f"{BS}: other_circulatory, four versions")  # fmt: skip
+claim("the order of the countries by all-cause YLL rate changes between the four versions of the comparison",
+      "Порядок стран от варианта к варианту меняется",
+      lambda: len(set(versions("all_causes", THREE))) > 1, f"{BS}: all_causes, four versions")  # fmt: skip
+claim("The four versions give three different orders of Kazakhstan, Turkmenistan and Uzbekistan", "",
+      lambda: len(set(versions("all_causes", THREE))) == 3, f"{BS}: all_causes, four versions, KAZ, TKM and UZB")  # fmt: skip
+claim("Turkmenistan is first in three of the four", "Туркменистан стоит первым в трёх вариантах из четырёх",
+      lambda: [order[0] for order in versions("all_causes")] == ["TKM", "TKM", "KAZ", "TKM"],
+      f"{BS}: all_causes, four versions, every country that meets the rule")  # fmt: skip
+claim("the two reversals among Kazakhstan, Turkmenistan and Uzbekistan",
+      "две перестановки среди этих трёх стран",
+      lambda: versions("all_causes", THREE) == [("TKM", "KAZ", "UZB"), ("TKM", "UZB", "KAZ"), ("KAZ", "TKM", "UZB"),
+                                                ("TKM", "KAZ", "UZB")],
+      f"{BS}: all_causes, four versions, KAZ, TKM and UZB: one pair changes places in the second version and one "
+      "in the third")  # fmt: skip
+claim("Kyrgyzstan also meets the completeness rule on these years", "",
+      lambda: {c for c in C if rows(BS, variant="same_years", iso3=c, group="all_causes", included="True")}
+      == {"KAZ", "KGZ", "TKM", "UZB"} and not rows(BS, variant="same_years", iso3="TJK"),
+      f"{BS}: same_years, all_causes; column included")  # fmt: skip
+claim("is third of the four as registered and second after the division",
+      "стоит третьим из четырёх стран, а после деления на полноту вторым",
+      lambda: (cell(BS, "rank", variant="same_years", iso3="KGZ", group="all_causes"),
+               cell(BS, "adjusted_rank", variant="same_years", iso3="KGZ", group="all_causes")) == ("3", "2"),
+      f"{BS}: same_years, all_causes, KGZ; columns rank, adjusted_rank")  # fmt: skip
+claim("Among Kazakhstan, Turkmenistan and Uzbekistan, Kazakhstan has the highest rate for transport injuries in "
+      "all four versions", "",
+      lambda: {order[0] for order in versions("transport", THREE)} == {"KAZ"},
+      f"{BS}: transport, four versions, KAZ, TKM and UZB")  # fmt: skip
+claim("Kyrgyzstan's transport rate is slightly above Kazakhstan's as registered", "",
+      lambda: [order[:2] for order in versions("transport")[2:]] == [("KGZ", "KAZ")] * 2
+      and value(BS, "standardised_rate", variant="same_years", iso3="KGZ", group="transport")
+      < 1.02 * value(BS, "standardised_rate", variant="same_years", iso3="KAZ", group="transport"),
+      f"{BS}: transport, same_years, both columns (as registered within 2% of Kazakhstan's)")  # fmt: skip
+claim("Kazakhstan has the highest rate for suicide in every version", "",
+      lambda: {order[0] for order in versions("suicide")} == {"KAZ"},
+      f"{BS}: suicide, four versions, every country that meets the rule")  # fmt: skip
+claim("Kazakhstan has the lowest rate of ischaemic heart disease in every version", "",
+      lambda: {order[-1] for order in versions("ihd")} == {"KAZ"},
+      f"{BS}: ihd, four versions, every country that meets the rule")  # fmt: skip
+claim("Uzbekistan has the highest rate of other circulatory diseases in every version", "",
+      lambda: {order[0] for order in versions("other_circulatory")} == {"UZB"},
+      f"{BS}: other_circulatory, four versions, every country that meets the rule")  # fmt: skip
 claim("Every early window uses ICD-9 and every latest window ICD-10", "",
       lambda: all(r["icd_lists"].startswith("09" if r["window"] == "early" else "10") for r in table(Q)),
       f"{Q}: column icd_lists")  # fmt: skip

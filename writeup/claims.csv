@@ -37,12 +37,17 @@ Kazakhstan and Turkmenistan pass both benchmarks in both windows,,posthoc_benchm
 Tajikistan fails both in both windows,,posthoc_benchmarks.csv: TJK,True
 Kyrgyzstan's rates would be comparable under the GBD benchmark,,posthoc_benchmarks.csv: KGZ,True
 Uzbekistan's fall holds under the UN-based rule only,,posthoc_benchmarks.csv: UZB,True
-"no ordering of Kazakhstan, Turkmenistan and Uzbekistan by all-cause YLL rate survives two post hoc checks",этот порядок неустойчив,"posthoc_between_sensitivity.csv: all_causes, four versions",True
-so the earlier lead of Turkmenistan came from comparing different periods,,"posthoc_between_sensitivity.csv: same_years, all_causes",True
-which reverses those two,,"posthoc_between_sensitivity.csv: latest, all_causes",True
-Kazakhstan has the highest rate of the three for transport injuries,,"posthoc_between_sensitivity.csv: transport and suicide, four versions",True
-Kazakhstan has the lowest rate of ischaemic heart disease,,"posthoc_between_sensitivity.csv: ihd, four versions",True
-Uzbekistan has the highest rate of other circulatory diseases,,"posthoc_between_sensitivity.csv: other_circulatory, four versions",True
+the order of the countries by all-cause YLL rate changes between the four versions of the comparison,Порядок стран от варианта к варианту меняется,"posthoc_between_sensitivity.csv: all_causes, four versions",True
+"The four versions give three different orders of Kazakhstan, Turkmenistan and Uzbekistan",,"posthoc_between_sensitivity.csv: all_causes, four versions, KAZ, TKM and UZB",True
+Turkmenistan is first in three of the four,Туркменистан стоит первым в трёх вариантах из четырёх,"posthoc_between_sensitivity.csv: all_causes, four versions, every country that meets the rule",True
+"the two reversals among Kazakhstan, Turkmenistan and Uzbekistan",две перестановки среди этих трёх стран,"posthoc_between_sensitivity.csv: all_causes, four versions, KAZ, TKM and UZB: one pair changes places in the second version and one in the third",True
+Kyrgyzstan also meets the completeness rule on these years,,"posthoc_between_sensitivity.csv: same_years, all_causes; column included",True
+is third of the four as registered and second after the division,"стоит третьим из четырёх стран, а после деления на полноту вторым","posthoc_between_sensitivity.csv: same_years, all_causes, KGZ; columns rank, adjusted_rank",True
+"Among Kazakhstan, Turkmenistan and Uzbekistan, Kazakhstan has the highest rate for transport injuries in all four versions",,"posthoc_between_sensitivity.csv: transport, four versions, KAZ, TKM and UZB",True
+Kyrgyzstan's transport rate is slightly above Kazakhstan's as registered,,"posthoc_between_sensitivity.csv: transport, same_years, both columns (as registered within 2% of Kazakhstan's)",True
+Kazakhstan has the highest rate for suicide in every version,,"posthoc_between_sensitivity.csv: suicide, four versions, every country that meets the rule",True
+Kazakhstan has the lowest rate of ischaemic heart disease in every version,,"posthoc_between_sensitivity.csv: ihd, four versions, every country that meets the rule",True
+Uzbekistan has the highest rate of other circulatory diseases in every version,,"posthoc_between_sensitivity.csv: other_circulatory, four versions, every country that meets the rule",True
 Every early window uses ICD-9 and every latest window ICD-10,,quality_by_window.csv: column icd_lists,True
 "In Kazakhstan the first category is the remainder of the nervous system chapter, which holds G93, followed by ill-defined causes",,"list1_ranking.csv: KAZ, sex=ALL",True
 Ischaemic heart diseases come first in the other four countries,,"list1_ranking.csv: sex=ALL, code 1067",True

@@ -67,7 +67,10 @@ kaz_ratio_neoplasms,0.41,0.408,"section7_within.csv: iso3=KAZ, sex=ALL, group=ne
 kaz_ratio_respiratory,0.66,0.656,"section7_within.csv: iso3=KAZ, sex=ALL, group=respiratory; column rate_ratio"
 kaz_resp_2012,6.7%,0.06731522956326988,"ratio of [posthoc_death_shares_by_year.csv: iso3=KAZ, year=2012, group=respiratory; column deaths] and [posthoc_death_shares_by_year.csv: iso3=KAZ, year=2012, group=all_causes; column deaths]"
 kaz_resp_2013,11.8%,0.11816293730414425,"ratio of [posthoc_death_shares_by_year.csv: iso3=KAZ, year=2013, group=respiratory; column deaths] and [posthoc_death_shares_by_year.csv: iso3=KAZ, year=2013, group=all_causes; column deaths]"
+kaz_same_adjusted_all_causes,"30,523",30523.13,"posthoc_between_sensitivity.csv: variant=same_years, iso3=KAZ, group=all_causes; column adjusted_rate"
+kaz_same_adjusted_transport,928,928.34,"posthoc_between_sensitivity.csv: variant=same_years, iso3=KAZ, group=transport; column adjusted_rate"
 kaz_same_all_causes,"30,122",30122.04,"posthoc_between_sensitivity.csv: variant=same_years, iso3=KAZ, group=all_causes; column standardised_rate"
+kaz_same_transport,916,916.14,"posthoc_between_sensitivity.csv: variant=same_years, iso3=KAZ, group=transport; column standardised_rate"
 kaz_sdr_all_after,1.42,1.417,"posthoc_sdr_all_cause_periods.csv: iso3=KAZ, period=after_pandemic; column ratio_to_who_euro"
 kaz_sdr_all_early,1.32,1.325,"sdr_ratios.csv: measure=HFAMDB_113, iso3=KAZ, window=early; column ratio_to_who_euro"
 kaz_sdr_all_latest,1.61,1.613,"sdr_ratios.csv: measure=HFAMDB_113, iso3=KAZ, window=latest; column ratio_to_who_euro"
@@ -81,7 +84,7 @@ kaz_sdr_growth,1.10,1.0996226415094341,"ratio of [posthoc_sdr_all_cause_periods.
 kaz_sdr_ill_latest,2.75,2.748,"sdr_ratios.csv: measure=HFAMDB_782, iso3=KAZ, window=latest; column ratio_to_who_euro"
 kaz_sdr_latest_years,2018-2022,'2018-2022',"posthoc_sdr_all_cause_periods.csv: iso3=KAZ, period=latest; column years_used"
 kaz_sdr_per_completeness_early,1.47,1.4699356556467718,"ratio of [posthoc_sdr_all_cause_periods.csv: iso3=KAZ, period=early; column ratio_to_who_euro] and [posthoc_sdr_all_cause_periods.csv: iso3=KAZ, period=early; column completeness]"
-kaz_sdr_per_completeness_pre,1.47,1.4739504299443602,"ratio of [posthoc_sdr_all_cause_periods.csv: iso3=KAZ, period=pre_pandemic; column ratio_to_who_euro] and [posthoc_sdr_all_cause_periods.csv: iso3=KAZ, period=pre_pandemic; column completeness]"
+kaz_tkm_same_gap,1.5%,0.014688747116063716,"relative difference of [posthoc_between_sensitivity.csv: variant=same_years, iso3=KAZ, group=all_causes; column standardised_rate] and [posthoc_between_sensitivity.csv: variant=same_years, iso3=TKM, group=all_causes; column standardised_rate]"
 kaz_u07_2020,"3,194",3194.0,"posthoc_covid_codes.csv: iso3=KAZ, year=2020; column covid_group"
 kgz_2008_completeness,0.90,0.8965,"quality_by_year.csv: iso3=KGZ, year=2008, sex=ALL; column completeness"
 kgz_2019_registered,"33,295",33295.0,"quality_by_year.csv: iso3=KGZ, year=2019, sex=ALL; column registered_deaths"
@@ -99,6 +102,11 @@ kgz_latest_share_perinatal,13.8%,0.1381,"yll_who_ghe_by_window.csv: iso3=KGZ, wi
 kgz_latest_years,2019-2023,'2019-2023',"quality_by_window.csv: iso3=KGZ, window=latest, sex=ALL; column years"
 kgz_perinatal_2003,982,982.0,"yll_who_ghe_by_year.csv: iso3=KGZ, year=2003, sex=ALL, group=perinatal; column deaths"
 kgz_perinatal_2004,"1,642",1642.0,"yll_who_ghe_by_year.csv: iso3=KGZ, year=2004, sex=ALL, group=perinatal; column deaths"
+kgz_same_adjusted_all_causes,"35,088",35087.51,"posthoc_between_sensitivity.csv: variant=same_years, iso3=KGZ, group=all_causes; column adjusted_rate"
+kgz_same_adjusted_transport,"1,117",1116.6,"posthoc_between_sensitivity.csv: variant=same_years, iso3=KGZ, group=transport; column adjusted_rate"
+kgz_same_all_causes,"29,001",29000.52,"posthoc_between_sensitivity.csv: variant=same_years, iso3=KGZ, group=all_causes; column standardised_rate"
+kgz_same_completeness,0.83,0.8265,"posthoc_between_sensitivity.csv: variant=same_years, iso3=KGZ, group=all_causes; column completeness"
+kgz_same_transport,923,922.89,"posthoc_between_sensitivity.csv: variant=same_years, iso3=KGZ, group=transport; column standardised_rate"
 kgz_sdr_all_after,1.37,1.368,"posthoc_sdr_all_cause_periods.csv: iso3=KGZ, period=after_pandemic; column ratio_to_who_euro"
 kgz_sdr_all_early,1.31,1.306,"sdr_ratios.csv: measure=HFAMDB_113, iso3=KGZ, window=early; column ratio_to_who_euro"
 kgz_sdr_all_pandemic,1.64,1.642,"posthoc_sdr_all_cause_periods.csv: iso3=KGZ, period=pandemic; column ratio_to_who_euro"
@@ -115,6 +123,7 @@ others_g_max,3.5%,0.0348,"posthoc_nervous_system.csv: maximum over KGZ, TJK, TKM
 rho_gbd_life_table_min,0.993,0.993,section9_rank_correlations.csv: minimum over sensitivity=gbd_life_table; column spearman
 rho_ill_defined_spread_min,0.642,0.642,section9_rank_correlations.csv: minimum over sensitivity=ill_defined_spread; column spearman
 rho_pre_pandemic_min,0.864,0.864,section9_rank_correlations.csv: minimum over sensitivity=pre_pandemic; column spearman
+same_years,2011-2015,'2011-2015',"posthoc_between_sensitivity.csv: variant=same_years, iso3=KAZ, group=all_causes; column years"
 sdr_after_year,2022,'2022',"posthoc_sdr_all_cause_periods.csv: iso3=KAZ, period=after_pandemic; column years_used"
 sdr_pandemic_years,2020-2021,'2020-2021',"posthoc_sdr_all_cause_periods.csv: iso3=KAZ, period=pandemic; column years_used"
 sdr_pre_years,2015-2019,'2015-2019',"posthoc_sdr_all_cause_periods.csv: iso3=KAZ, period=pre_pandemic; column years_used"
@@ -124,6 +133,7 @@ std_1976_gap,3.4%,0.034,standard_population_check.csv: standard=ESP 1976; column
 std_2013_gap,71.2%,0.712,standard_population_check.csv: standard=ESP 2013; column median_absolute
 std_country_years,130,130.0,standard_population_check.csv: standard=ESP 1976; column country_years
 table_benchmarks,(a table of the text),,"posthoc_benchmarks.csv: every row; columns completeness, gbd_all_cause_ratio, benchmarks_agree"
+table_between_versions,(a table of the text),,"posthoc_between_sensitivity.csv: group=all_causes; columns standardised_rate, adjusted_rate, included"
 table_by_sex,(a table of the text),,results_by_sex.csv: every row
 table_covid_codes,(a table of the text),,"posthoc_covid_codes.csv: columns covid_group, coronavirus_code_deaths, coronavirus_code_at_most"
 table_list1_top,(a table of the text),,"list1_ranking.csv: sex=ALL, ranks 1 to 4; columns code, icd10, share_of_deaths"
@@ -182,6 +192,7 @@ tkm_ratio_infectious,0.21,0.208,"section7_within.csv: iso3=TKM, sex=ALL, group=i
 tkm_ratio_neoplasms,0.64,0.636,"section7_within.csv: iso3=TKM, sex=ALL, group=neoplasms; column rate_ratio"
 tkm_ratio_perinatal,1.33,1.33,"section7_within.csv: iso3=TKM, sex=ALL, group=perinatal; column rate_ratio"
 tkm_ratio_respiratory,0.26,0.258,"section7_within.csv: iso3=TKM, sex=ALL, group=respiratory; column rate_ratio"
+tkm_same_adjusted_all_causes,"35,198",35197.96,"posthoc_between_sensitivity.csv: variant=same_years, iso3=TKM, group=all_causes; column adjusted_rate"
 tkm_same_all_causes,"29,686",29685.99,"posthoc_between_sensitivity.csv: variant=same_years, iso3=TKM, group=all_causes; column standardised_rate"
 tkm_sdr_all_early,1.44,1.442,"sdr_ratios.csv: measure=HFAMDB_113, iso3=TKM, window=early; column ratio_to_who_euro"
 tkm_sdr_all_latest,1.39,1.394,"sdr_ratios.csv: measure=HFAMDB_113, iso3=TKM, window=latest; column ratio_to_who_euro"
@@ -214,6 +225,7 @@ uzb_gbd_large_latest,9,9.0,"gbd_disagreement_counts.csv: iso3=UZB, window=latest
 uzb_gbd_perinatal_latest,0.41,0.406,"gbd_comparison.csv: iso3=UZB, window=latest, group=perinatal; column ratio"
 uzb_i11_share_max,58%,0.5813,posthoc_uzbekistan_i11.csv: maximum over the ICD-10 years; column i11_share
 uzb_i11_share_min,32%,0.323,posthoc_uzbekistan_i11.csv: minimum over the ICD-10 years; column i11_share
+uzb_kaz_adjusted_gap,1.6%,0.016164750339431988,"relative difference of [posthoc_between_sensitivity.csv: variant=latest, iso3=UZB, group=all_causes; column adjusted_rate] and [posthoc_between_sensitivity.csv: variant=latest, iso3=KAZ, group=all_causes; column adjusted_rate]"
 uzb_latest_completeness,0.85,0.8451,"quality_by_window.csv: iso3=UZB, window=latest, sex=ALL; column completeness"
 uzb_latest_share_circulatory,46.2%,0.4618,"posthoc_shares_circulatory_combined.csv: iso3=UZB, window=latest, sex=ALL, group=circulatory; column share_of_yll"
 uzb_latest_share_ihd,19.0%,0.1902,"yll_who_ghe_by_window.csv: iso3=UZB, window=latest, sex=ALL, group=ihd; column share_of_yll"
