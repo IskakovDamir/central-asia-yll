@@ -5,7 +5,9 @@ Usage: uv run python scripts/figures.py   (needs the "figures" extra: uv pip ins
 Colours follow a validated categorical palette (five countries, slots 1-5, checked for colour-vision deficiency on
 2026-12-08); lines carry direct labels, so no country is told apart by colour alone, and every value is also in the
 table each figure is drawn from. In the dot figures the early window is a ring and the latest window a dot, so that
-neither hides the other where they coincide. Writes figures/fig1_completeness.png ... figures/fig6_gbd_ratio.png.
+neither hides the other where they coincide. A label is moved until it lies on no line: the name at the end of a
+line steps up or down, and the names of the thresholds stand in the right margin. Writes
+figures/fig1_completeness.png ... figures/fig6_gbd_ratio.png.
 """
 
 from __future__ import annotations
@@ -76,13 +78,18 @@ def save(fig, name: str, data: str, tables: str, note: str = "") -> None:
     plt.close(fig)
 
 
-def early_and_latest(ax, early: float | None, latest: float | None, y: float) -> None:
-    """A ring for the early window and a dot for the latest one, joined by a line; both show where they coincide."""
+def early_and_latest(ax, early: float | None, latest: float | None, y: float, few_years: bool = False) -> None:
+    """A ring for the early window and a dot for the latest one, joined by a line; both show where they coincide.
+
+    A latest value that rests on fewer than three years is an open square in place of the dot.
+    """
     if early is not None and latest is not None:
         ax.plot([early, latest], [y, y], color=AXIS, lw=1.2, zorder=1)
     if early is not None:
         ax.scatter([early], [y], s=48, zorder=2, facecolors=SURFACE, edgecolors=EARLY, linewidths=1.6)
-    if latest is not None:
+    if latest is not None and few_years:
+        ax.scatter([latest], [y], s=30, zorder=3, marker="s", facecolors=SURFACE, edgecolors=LATEST, linewidths=1.6)
+    elif latest is not None:
         ax.scatter([latest], [y], s=16, zorder=3, color=LATEST)
 
 
@@ -90,6 +97,18 @@ WINDOW_HANDLES = [
     plt.Line2D([], [], marker="o", ls="", mfc=SURFACE, mec=EARLY, mew=1.6, ms=7),
     plt.Line2D([], [], marker="o", ls="", color=LATEST, ms=4.5),
 ]
+FEW_YEARS_HANDLE = plt.Line2D([], [], marker="s", ls="", mfc=SURFACE, mec=LATEST, mew=1.6, ms=5.5)
+MIN_YEARS = 3  # rule 3 of plan section 6
+
+
+def value_at(series: dict[int, float], x: float) -> float | None:
+    """A yearly series read at ``x`` along its drawn line; None where no line is drawn (outside it or in a gap)."""
+    low = int(x // 1)
+    if low in series and x == low:
+        return series[low]
+    if low in series and low + 1 in series:
+        return series[low] + (series[low + 1] - series[low]) * (x - low)
+    return None
 
 
 def year_lines(rows, column, title, ylabel, thresholds, name, data, ylim):
@@ -113,25 +132,49 @@ def year_lines(rows, column, title, ylabel, thresholds, name, data, ylim):
         for i, run in enumerate(runs):
             ax.plot(run, [series[iso3][y] for y in run], color=COLOR[iso3], lw=2, label=name_ if i == 0 else None)
         ends[iso3] = (years[-1], series[iso3][years[-1]])
-    # Labels of lines that end in the same years are moved apart so that they do not overlap.
-    gap, placed = (ylim[1] - ylim[0]) * 0.045, []
-    for iso3, (year, value) in sorted(ends.items(), key=lambda item: item[1][1]):
-        y = value
-        for other_year, other_y in placed:
-            if abs(other_year - year) <= 6 and y < other_y + gap:
-                y = other_y + gap
-        placed.append((year, y))
-        ax.annotate(COUNTRIES[iso3], (year, y), xytext=(5, 0), textcoords="offset points", color=INK2,
-                    fontsize=8, va="center")  # fmt: skip
     for value, text in thresholds:
         ax.axhline(value, color=MUTED, lw=0.8, ls=(0, (4, 3)), zorder=0)
-        ax.annotate(text, (1990.6, value), xytext=(0, 3), textcoords="offset points", color=MUTED, fontsize=7)
+        ax.annotate(text, (1, value), xycoords=ax.get_yaxis_transform(), xytext=(4, 0), textcoords="offset points",
+                    color=MUTED, fontsize=7, va="center", annotation_clip=False)  # fmt: skip
     ax.set_xlim(1990, 2030)
     ax.set_xticks(range(1990, 2026, 5))
     ax.set_ylim(*ylim)
     ax.set_title(title, pad=22)
     ax.set_ylabel(ylabel)
     ax.legend(ncol=5, loc="lower left", bbox_to_anchor=(0, 1.0), borderaxespad=0.2)
+    # A name stands right of the end of its line. Its box is measured once the layout is fixed, and the name steps
+    # up or down by half its height until the box holds no other line, no threshold line and no other name. A name
+    # that had to move is tied to the end of its line by a thin stroke.
+    fig.canvas.draw()
+    renderer, to_data = fig.canvas.get_renderer(), ax.transData.inverted()
+    boxes: list[tuple[float, float, float, float]] = []
+    for iso3, (year, value) in sorted(ends.items(), key=lambda item: item[1][1]):
+        note = ax.annotate(COUNTRIES[iso3], (year, value), xytext=(5, 0), textcoords="offset points", color=INK2,
+                           fontsize=8, va="center")  # fmt: skip
+        extent = note.get_window_extent(renderer)
+        (left, bottom), (right, top) = to_data.transform([(extent.x0, extent.y0), (extent.x1, extent.y1)])
+        half = (top - bottom) / 2
+        reach = 1.25 * half  # half the height of the box with a margin
+        xs = [left + (right - left) * step / 40 for step in range(41)]
+
+        def clear(y: float, iso3: str = iso3, xs: list[float] = xs, reach: float = reach) -> bool:
+            lines = all(
+                (other := value_at(series[c], x)) is None or abs(other - y) > reach
+                for c in COUNTRIES
+                if c != iso3
+                for x in xs
+            )
+            names = all(xs[0] > b[1] or xs[-1] < b[0] or y - reach > b[3] or y + reach < b[2] for b in boxes)
+            return lines and names and all(abs(y - t) > reach for t, _ in thresholds)
+
+        steps = next(k for k in (0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6) if clear(value + k * half))
+        y = value + steps * half
+        boxes.append((left, right, y - half, y + half))
+        if steps:
+            note.remove()
+            ax.annotate(COUNTRIES[iso3], (year, value), xytext=(left, y), textcoords="data", color=INK2, fontsize=8,
+                        va="center", arrowprops={"arrowstyle": "-", "color": MUTED, "lw": 0.6, "shrinkA": 1,
+                                                 "shrinkB": 2})  # fmt: skip
     save(fig, name, data, "quality_by_year.csv")
 
 
@@ -139,32 +182,50 @@ def fig_kazakhstan() -> None:
     nervous = [r for r in read("posthoc_nervous_system.csv") if r["iso3"] == "KAZ" and r["sex"] == "ALL"]
     shares = [r for r in read("posthoc_death_shares_by_year.csv") if r["iso3"] == "KAZ" and int(r["year"]) >= 2004]
     fig, ax = plt.subplots(figsize=(7.6, 4.2), layout="constrained")
+    # List 101 (to 2012) holds the nervous system chapter as category 1058, which Table 8 of WHO's documentation
+    # gives as G00-G98; the years with detailed codes were asked for G00-G99.
     spec = [
         ("Circulatory diseases (I00-I99)", SERIES[0], shares, "share_of_deaths", "circulatory"),
         ("Ill-defined causes (R00-R99)", SERIES[3], shares, "share_of_deaths", "ill_defined"),
-        ("Nervous system (G00-G99)", SERIES[1], nervous, "nervous_g00_g99_share", None),
-        ("of which G93, other disorders of brain", SERIES[2], nervous, "g93_share", None),
+        ("Nervous system (G00-G98 to 2012, G00-G99 from 2013)", SERIES[1], nervous, "nervous_g00_g99_share", None),
+        ("of which G93, other disorders of brain (from 2013)", SERIES[2], nervous, "g93_share", None),
     ]
+    change = 2012.5  # the last year of list 101 is 2012
+    assert {r["icd_list"] for r in shares if int(r["year"]) < change} == {"101"}
+    assert "101" not in {r["icd_list"] for r in shares if int(r["year"]) > change}
     for label, color, rows, column, group in spec:
         pts = [(int(r["year"]), float(r[column])) for r in rows if r[column] and group in (None, r.get("group"))]
-        ax.plot([p[0] for p in pts], [p[1] for p in pts], color=color, lw=2, marker="o", ms=3.5, label=label)
+        # The lines are broken where the cause list changes, since the two sides are not the same series.
+        for i, part in enumerate(([p for p in pts if p[0] < change], [p for p in pts if p[0] > change])):
+            ax.plot([p[0] for p in part], [p[1] for p in part], color=color, lw=2, marker="o", ms=3.5,
+                    label=label if part and (i == 1 or not pts[-1][0] > change) else None)  # fmt: skip
         ax.annotate(f"{pts[-1][1]:.0%}", pts[-1], xytext=(5, 0), textcoords="offset points", color=INK2,
                     fontsize=8, va="center")  # fmt: skip
-        first_dy = 5 if group == "ill_defined" else 0
-        ax.annotate(f"{pts[0][1]:.0%}", pts[0], xytext=(-5, first_dy), textcoords="offset points", color=INK2,
-                    fontsize=8, va="center", ha="right")  # fmt: skip
+        if pts[0][0] > change:  # a line that starts after the change of list is labelled below its first point
+            ax.annotate(f"{pts[0][1]:.0%}", pts[0], xytext=(0, -9), textcoords="offset points", color=INK2,
+                        fontsize=8, va="center", ha="center")  # fmt: skip
+        else:
+            first_dy = 5 if group == "ill_defined" else 0
+            ax.annotate(f"{pts[0][1]:.0%}", pts[0], xytext=(-5, first_dy), textcoords="offset points", color=INK2,
+                        fontsize=8, va="center", ha="right")  # fmt: skip
         if group == "ill_defined":
             peak = max(pts, key=lambda p: p[1])
             ax.annotate(f"{peak[1]:.0%} in {peak[0]}", peak, xytext=(-6, 4), textcoords="offset points", color=INK2,
                         fontsize=8, ha="right")  # fmt: skip
-    ax.axvline(2012.5, color=MUTED, lw=0.8, ls=(0, (4, 3)), zorder=0)
-    ax.annotate("condensed list 101 | detailed ICD-10 codes", (2012.5, 0.565), ha="center", color=MUTED, fontsize=7)
+    ax.axvline(change, color=MUTED, lw=0.8, ls=(0, (4, 3)), zorder=0)
+    ax.annotate("condensed list 101", (change, 0.565), xytext=(-5, 0), textcoords="offset points", ha="right",
+                color=MUTED, fontsize=7)  # fmt: skip
+    ax.annotate("detailed ICD-10 codes", (change, 0.565), xytext=(5, 0), textcoords="offset points", ha="left",
+                color=MUTED, fontsize=7)  # fmt: skip
     ax.set_xlim(2002.5, 2025.8)
-    ax.set_ylim(0, 0.6)
+    ax.set_ylim(-0.03, 0.6)  # room under the first point of G93 for its label
     ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0, decimals=0))
     ax.set_title("Kazakhstan: share of registered deaths by group of causes, both sexes, 2004-2024")
     ax.legend(loc="upper right", bbox_to_anchor=(1, 0.93))
-    save(fig, "fig3_kazakhstan_coding.png", WMD, "posthoc_death_shares_by_year.csv and posthoc_nervous_system.csv")
+    note = ("The lines are broken between 2012 and 2013, where the data change from the condensed list 101 to detailed "
+            "ICD-10 codes.")  # fmt: skip
+    save(fig, "fig3_kazakhstan_coding.png", WMD, "posthoc_death_shares_by_year.csv and posthoc_nervous_system.csv",
+         note)  # fmt: skip
 
 
 DISPLAY = [
@@ -214,6 +275,7 @@ def fig_sdr() -> None:
     measures = [("HFAMDB_113", "All causes"), ("HFAMDB_275", "Circulatory diseases"),
                 ("HFAMDB_377", "External causes"), ("HFAMDB_782", "Ill-defined causes")]  # fmt: skip
     ratio = {(r["measure"], r["iso3"], r["window"]): r["ratio_to_who_euro"] for r in rows}
+    years_used = {(r["measure"], r["iso3"], r["window"]): len(r["country_years"].split()) for r in rows}
     latest_years = {r["iso3"]: r["window_years"] for r in rows if r["window"] == "latest"}
     before = {r["iso3"]: float(r["ratio_to_who_euro"]) for r in read("posthoc_sdr_all_cause_periods.csv")
               if r["period"] == "pre_pandemic"}  # fmt: skip
@@ -221,7 +283,8 @@ def fig_sdr() -> None:
     for ax, (code, title) in zip(axes, measures, strict=True):
         for i, iso3 in enumerate(COUNTRIES):
             e, late = ratio[(code, iso3, "early")], ratio[(code, iso3, "latest")]
-            early_and_latest(ax, float(e) if e else None, float(late) if late else None, i)
+            few = years_used[(code, iso3, "latest")] < MIN_YEARS
+            early_and_latest(ax, float(e) if e else None, float(late) if late else None, i, few_years=few)
             # Where the latest window holds pandemic years, the all-cause ratio of 2015-2019 is shown as well.
             if code == "HFAMDB_113" and int(latest_years[iso3][-4:]) >= 2020:
                 ax.scatter([before[iso3]], [i], s=30, zorder=4, marker="D", facecolors=SURFACE, edgecolors=BETWEEN,
@@ -239,13 +302,18 @@ def fig_sdr() -> None:
         ax.grid(axis="y", visible=False)
     axes[0].set_yticks(range(5), [f"{name}\n{latest_years[c]}" for c, name in COUNTRIES.items()])
     axes[0].invert_yaxis()
-    handles = [*WINDOW_HANDLES, plt.Line2D([], [], marker="D", ls="", mfc=SURFACE, mec=BETWEEN, mew=1.4, ms=5.5)]
-    labels = ["1991-1995", "latest years in HFA-MDB", "2015-2019 (all causes)"]
-    fig.legend(handles, labels, loc="outside upper right", ncol=3)
+    handles = [*WINDOW_HANDLES, FEW_YEARS_HANDLE,
+               plt.Line2D([], [], marker="D", ls="", mfc=SURFACE, mec=BETWEEN, mew=1.4, ms=5.5)]  # fmt: skip
+    labels = ["1991-1995", "latest years in HFA-MDB", "latest years, two years only", "2015-2019 (all causes)"]
+    drawn = {code for code, _ in measures}
+    few = {(c, n) for (m, c, w), n in years_used.items() if m in drawn and w == "latest" and n < MIN_YEARS}
+    assert few == {("TJK", 2)}  # the legend and the footer name Tajikistan and its two years
+    fig.legend(handles, labels, loc="outside upper right", ncol=2)  # two rows, so that it stays clear of the title
     fig.suptitle("Age-standardised death rate as a ratio to the WHO European Region (1 = equal), both sexes",
                  x=0.01, ha="left", fontsize=10, fontweight="bold", color=INK)  # fmt: skip
     note = ("The latest years are written under each country. Where they include the pandemic years 2020-2021, "
-            "the diamond gives the all-cause ratio of 2015-2019.")  # fmt: skip
+            "the diamond gives the all-cause ratio of 2015-2019.\nThe open square marks Tajikistan's latest value, "
+            "which rests on two years, fewer than the three that the plan asks of a window.")  # fmt: skip
     save(fig, "fig5_sdr_ratio.png", HFA, "sdr_ratios.csv and posthoc_sdr_all_cause_periods.csv", note)
 
 
@@ -299,7 +367,9 @@ def fig_gbd() -> None:
     bar.outline.set_visible(False)
     fig.suptitle("Registered-death YLL divided by GBD 2023 YLL, both sexes (GBD life table on both sides)",
                  x=0.01, ha="left", fontsize=10, fontweight="bold", color=INK)  # fmt: skip
-    note = f"COVID-19 holds U07.1 and U07.2 only; 0 means that no death was registered under these codes. {IHME}"
+    note = ("COVID-19 holds U07.1 and U07.2 only. 0 means that no death was registered under these codes while GBD "
+            "has YLL for COVID-19; none means that neither source has YLL for it,\nas in Turkmenistan's window, which "
+            f"ends in 2015. {IHME}")  # fmt: skip
     save(fig, "fig6_gbd_ratio.png", f"{WMD}, and GBD 2023 Results (IHME)", "gbd_comparison.csv", note)
 
 
