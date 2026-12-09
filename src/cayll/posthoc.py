@@ -79,13 +79,18 @@ def year_range(text: str) -> list[int]:
 
 
 def death_shares() -> list[Row]:
-    """Deaths in each cause group as a share of all registered deaths, per country and year, both sexes."""
+    """Deaths in each cause group as a share of all registered deaths, per country and year, both sexes.
+
+    Beside the groups of the analysis the table has "circulatory" (the three circulatory groups together) and
+    "all_causes" (every registered death), so that a share can be recomputed from the counts.
+    """
     rows = []
     for iso3 in COUNTRIES:
         for year in YEARS[iso3]:
             icd_list, groups, answer = group_deaths(iso3, year, "ALL")
             deaths = {group: d.total for group, d in groups.items()}
             deaths["circulatory"] = sum(deaths[g] for g in CIRCULATORY)
+            deaths["all_causes"] = float(answer["total"])
             for group, value in deaths.items():
                 rows.append(
                     {
