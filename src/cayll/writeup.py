@@ -320,10 +320,37 @@ for c in C:
         add(f"{k}_sdr_all_{label}", lambda c=c, p=period: one(SP, "ratio_to_who_euro", iso3=c, period=p), r2)
     for period, label in (("early", "early"), ("pre_pandemic", "pre"), ("latest", "latest")):
         add(f"{k}_sdr_completeness_{label}", lambda c=c, p=period: one(SP, "completeness", iso3=c, period=p), r2)
-add("tjk_sdr_growth", both(lambda: one(SP, "ratio_to_who_euro", iso3="TJK", period="latest"),
-                           lambda: one(SP, "ratio_to_who_euro", iso3="TJK", period="early"), divide, "ratio"), r2)  # fmt: skip
-add("tjk_completeness_growth", both(lambda: one(SP, "completeness", iso3="TJK", period="latest"),
-                                    lambda: one(SP, "completeness", iso3="TJK", period="early"), divide, "ratio"), r2)  # fmt: skip
+
+
+def since_early(c: str, column: str, period: str) -> Callable:
+    """How many times a column of the regional comparison grew between 1991-1995 and a later period."""
+    return both(lambda: one(SP, column, iso3=c, period=period), lambda: one(SP, column, iso3=c, period="early"),
+                divide, "ratio")  # fmt: skip
+
+
+def per_completeness(c: str, period: str) -> Callable:
+    """The ratio to the Region divided by registration completeness of the same years."""
+    return both(lambda: one(SP, "ratio_to_who_euro", iso3=c, period=period),
+                lambda: one(SP, "completeness", iso3=c, period=period), divide, "ratio")  # fmt: skip
+
+
+def span(name: str, column: str, **where: str) -> tuple[str, str]:
+    """The first and last of the years listed in a cell, as "2015-2019", or the year itself when there is one."""
+    years = cell(name, column, **where).split()
+    return (years[0] if len(years) == 1 else f"{years[0]}-{years[-1]}"), source(name, column, **where)
+
+
+add("tjk_sdr_growth", since_early("TJK", "ratio_to_who_euro", "latest"), r2)
+add("tjk_completeness_growth", since_early("TJK", "completeness", "latest"), r2)
+add("kaz_sdr_growth", since_early("KAZ", "ratio_to_who_euro", "pre_pandemic"), r2)
+add("kaz_sdr_completeness_growth", since_early("KAZ", "completeness", "pre_pandemic"), r2)
+add("kaz_sdr_per_completeness_early", per_completeness("KAZ", "early"), r2)
+add("kaz_sdr_per_completeness_pre", per_completeness("KAZ", "pre_pandemic"), r2)
+add("sdr_pre_years", lambda: span(SP, "years_used", iso3="KAZ", period="pre_pandemic"))
+add("sdr_pandemic_years", lambda: span(SP, "years_used", iso3="KAZ", period="pandemic"))
+add("sdr_after_year", lambda: span(SP, "years_used", iso3="KAZ", period="after_pandemic"))
+for c in C:
+    add(f"{c.lower()}_sdr_latest_years", lambda c=c: span(SP, "years_used", iso3=c, period="latest"))
 
 # --- GBD comparison and the two benchmarks ---------------------------------------------------------------------
 G, GS, GD, BM = (
@@ -599,6 +626,16 @@ def orders(group: str) -> set[tuple[str, ...]]:
     return found
 
 
+def period_years(c: str, period: str) -> list[str]:
+    found = rows(SP, iso3=c, period=period)
+    return found[0]["years_used"].split() if found else []
+
+
+def grew(c: str, column: str, period: str = "pre_pandemic") -> float:
+    """How many times a column of the regional comparison grew between 1991-1995 and a later period."""
+    return value(SP, column, iso3=c, period=period) / value(SP, column, iso3=c, period="early")
+
+
 def list1_rank(c: str, code: str) -> str:
     return cell("list1_ranking.csv", "rank", iso3=c, sex="ALL", code=code)
 
@@ -692,10 +729,25 @@ claim("All five countries had higher all-cause death rates than the WHO European
       lambda: all(float(r["ratio_to_who_euro"]) > 1 for r in table(SP)), f"{SP}: column ratio_to_who_euro")  # fmt: skip
 claim("Every ratio in the table is above 1", "", lambda: all(float(r["ratio_to_who_euro"]) > 1 for r in table(SP)),
       f"{SP}: column ratio_to_who_euro")  # fmt: skip
-claim("the gap was wider than in 1991-1995 in Kazakhstan", "разрыв был больше, чем в 1991-1995 годах, в Казахстане",
-      lambda: all(value(SP, "ratio_to_who_euro", iso3=c, period="pre_pandemic")
-                  > value(SP, "ratio_to_who_euro", iso3=c, period="early") for c in ("KAZ", "KGZ", "UZB")),
-      f"{SP}: KAZ, KGZ and UZB; periods early and pre_pandemic")  # fmt: skip
+claim("The ratio to the regional rate was higher in the last five years before the pandemic than in",
+      "В последние пять лет перед пандемией отношение к региональному уровню было выше, чем в",
+      lambda: {c for c in C if len(period_years(c, "pre_pandemic")) == 5 and grew(c, "ratio_to_who_euro") > 1}
+      == {"KAZ", "KGZ", "UZB"},
+      f"{SP}: the countries with five years in pre_pandemic; column ratio_to_who_euro, periods early and pre_pandemic")  # fmt: skip
+claim("so the gap to the Region widened in these two countries", "поэтому разрыв с регионом в этих двух странах вырос",
+      lambda: {c for c in C if rows(SP, iso3=c, period="pre_pandemic") and grew(c, "completeness") < 1
+               and grew(c, "ratio_to_who_euro") > max(1, grew(c, "completeness"))} == {"KGZ", "UZB"},
+      f"{SP}: the ratio grew, by more than completeness, and completeness fell; periods early and pre_pandemic")  # fmt: skip
+claim("completeness rose by the same factor", "полнота регистрации выросла во столько же раз",
+      lambda: grew("KAZ", "completeness") > 1
+      and r2(grew("KAZ", "ratio_to_who_euro")) == r2(grew("KAZ", "completeness"))
+      and r2(NUMBERS["kaz_sdr_per_completeness_early"][0]()[0]) == r2(NUMBERS["kaz_sdr_per_completeness_pre"][0]()[0]),
+      f"{SP}: KAZ, periods early and pre_pandemic; the two factors and the two ratios per completeness agree to "
+      "two decimals")  # fmt: skip
+claim("Kazakhstan and Tajikistan are left out of the statement that the gap widened",
+      "Казахстан и Таджикистан в утверждение о росте разрыва не входят",
+      lambda: {c for c in C if rows(SP, iso3=c, period="pre_pandemic") and grew(c, "completeness") > 1}
+      == {"KAZ", "TJK"}, f"{SP}: the countries whose completeness rose between early and pre_pandemic")  # fmt: skip
 claim("Turkmenistan's series ends in 2013", "Ряд Туркменистана заканчивается 2013 годом",
       lambda: cell(SP, "years_used", iso3="TKM", period="latest").endswith("2013")
       and not rows(SP, iso3="TKM", period="pre_pandemic"), f"{SP}: TKM")  # fmt: skip

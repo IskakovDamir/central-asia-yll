@@ -25,7 +25,10 @@ has no death under U07 and none under B34 in 2019-2022,,"posthoc_covid_codes.csv
 Tajikistan registered no death under the COVID-19 codes,,"gbd_comparison.csv: TJK, latest, covid",True
 All five countries had higher all-cause death rates than the WHO European Region in every period examined,"смертность от всех причин во всех пяти странах выше, чем в Европейском регионе ВОЗ, в каждом из рассмотренных периодов",posthoc_sdr_all_cause_periods.csv: column ratio_to_who_euro,True
 Every ratio in the table is above 1,,posthoc_sdr_all_cause_periods.csv: column ratio_to_who_euro,True
-the gap was wider than in 1991-1995 in Kazakhstan,"разрыв был больше, чем в 1991-1995 годах, в Казахстане","posthoc_sdr_all_cause_periods.csv: KAZ, KGZ and UZB; periods early and pre_pandemic",True
+The ratio to the regional rate was higher in the last five years before the pandemic than in,"В последние пять лет перед пандемией отношение к региональному уровню было выше, чем в","posthoc_sdr_all_cause_periods.csv: the countries with five years in pre_pandemic; column ratio_to_who_euro, periods early and pre_pandemic",True
+so the gap to the Region widened in these two countries,поэтому разрыв с регионом в этих двух странах вырос,"posthoc_sdr_all_cause_periods.csv: the ratio grew, by more than completeness, and completeness fell; periods early and pre_pandemic",True
+completeness rose by the same factor,полнота регистрации выросла во столько же раз,"posthoc_sdr_all_cause_periods.csv: KAZ, periods early and pre_pandemic; the two factors and the two ratios per completeness agree to two decimals",True
+Kazakhstan and Tajikistan are left out of the statement that the gap widened,Казахстан и Таджикистан в утверждение о росте разрыва не входят,posthoc_sdr_all_cause_periods.csv: the countries whose completeness rose between early and pre_pandemic,True
 Turkmenistan's series ends in 2013,Ряд Туркменистана заканчивается 2013 годом,posthoc_sdr_all_cause_periods.csv: TKM,True
 its two years also fall short of the three-year rule,,"posthoc_sdr_all_cause_periods.csv: TJK, latest",True
 agree on the total for three countries,,"gbd_comparison.csv: all_causes, latest; column ratio (within 0.05 of 1 for three countries, below 0.80 for two)",True

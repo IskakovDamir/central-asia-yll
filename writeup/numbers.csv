@@ -74,8 +74,14 @@ kaz_sdr_all_latest,1.61,1.613,"sdr_ratios.csv: measure=HFAMDB_113, iso3=KAZ, win
 kaz_sdr_all_pandemic,1.87,1.867,"posthoc_sdr_all_cause_periods.csv: iso3=KAZ, period=pandemic; column ratio_to_who_euro"
 kaz_sdr_all_pre,1.46,1.457,"posthoc_sdr_all_cause_periods.csv: iso3=KAZ, period=pre_pandemic; column ratio_to_who_euro"
 kaz_sdr_circ_latest,1.07,1.068,"sdr_ratios.csv: measure=HFAMDB_275, iso3=KAZ, window=latest; column ratio_to_who_euro"
+kaz_sdr_completeness_early,0.90,0.9014,"posthoc_sdr_all_cause_periods.csv: iso3=KAZ, period=early; column completeness"
+kaz_sdr_completeness_pre,0.99,0.9885,"posthoc_sdr_all_cause_periods.csv: iso3=KAZ, period=pre_pandemic; column completeness"
 kaz_sdr_ext_latest,1.81,1.809,"sdr_ratios.csv: measure=HFAMDB_377, iso3=KAZ, window=latest; column ratio_to_who_euro"
+kaz_sdr_growth,1.10,1.0996226415094341,"ratio of [posthoc_sdr_all_cause_periods.csv: iso3=KAZ, period=pre_pandemic; column ratio_to_who_euro] and [posthoc_sdr_all_cause_periods.csv: iso3=KAZ, period=early; column ratio_to_who_euro]"
 kaz_sdr_ill_latest,2.75,2.748,"sdr_ratios.csv: measure=HFAMDB_782, iso3=KAZ, window=latest; column ratio_to_who_euro"
+kaz_sdr_latest_years,2018-2022,'2018-2022',"posthoc_sdr_all_cause_periods.csv: iso3=KAZ, period=latest; column years_used"
+kaz_sdr_per_completeness_early,1.47,1.4699356556467718,"ratio of [posthoc_sdr_all_cause_periods.csv: iso3=KAZ, period=early; column ratio_to_who_euro] and [posthoc_sdr_all_cause_periods.csv: iso3=KAZ, period=early; column completeness]"
+kaz_sdr_per_completeness_pre,1.47,1.4739504299443602,"ratio of [posthoc_sdr_all_cause_periods.csv: iso3=KAZ, period=pre_pandemic; column ratio_to_who_euro] and [posthoc_sdr_all_cause_periods.csv: iso3=KAZ, period=pre_pandemic; column completeness]"
 kaz_u07_2020,"3,194",3194.0,"posthoc_covid_codes.csv: iso3=KAZ, year=2020; column covid_group"
 kgz_2008_completeness,0.90,0.8965,"quality_by_year.csv: iso3=KGZ, year=2008, sex=ALL; column completeness"
 kgz_2019_registered,"33,295",33295.0,"quality_by_year.csv: iso3=KGZ, year=2019, sex=ALL; column registered_deaths"
@@ -98,6 +104,8 @@ kgz_sdr_all_early,1.31,1.306,"sdr_ratios.csv: measure=HFAMDB_113, iso3=KGZ, wind
 kgz_sdr_all_pandemic,1.64,1.642,"posthoc_sdr_all_cause_periods.csv: iso3=KGZ, period=pandemic; column ratio_to_who_euro"
 kgz_sdr_all_pre,1.40,1.401,"posthoc_sdr_all_cause_periods.csv: iso3=KGZ, period=pre_pandemic; column ratio_to_who_euro"
 kgz_sdr_circ_latest,2.58,2.58,"sdr_ratios.csv: measure=HFAMDB_275, iso3=KGZ, window=latest; column ratio_to_who_euro"
+kgz_sdr_completeness_early,0.82,0.8162,"posthoc_sdr_all_cause_periods.csv: iso3=KGZ, period=early; column completeness"
+kgz_sdr_completeness_pre,0.78,0.7796,"posthoc_sdr_all_cause_periods.csv: iso3=KGZ, period=pre_pandemic; column completeness"
 last_year,2024,'2024',quality_by_year.csv: last year with data
 manifest_rows,"33,381",33381.0,data/manifest.csv: number of rows (stored answers)
 manifest_yll_rows,"15,408",15408.0,data/manifest.csv: rows with tool=compute_years_of_life_lost
@@ -107,6 +115,9 @@ others_g_max,3.5%,0.0348,"posthoc_nervous_system.csv: maximum over KGZ, TJK, TKM
 rho_gbd_life_table_min,0.993,0.993,section9_rank_correlations.csv: minimum over sensitivity=gbd_life_table; column spearman
 rho_ill_defined_spread_min,0.642,0.642,section9_rank_correlations.csv: minimum over sensitivity=ill_defined_spread; column spearman
 rho_pre_pandemic_min,0.864,0.864,section9_rank_correlations.csv: minimum over sensitivity=pre_pandemic; column spearman
+sdr_after_year,2022,'2022',"posthoc_sdr_all_cause_periods.csv: iso3=KAZ, period=after_pandemic; column years_used"
+sdr_pandemic_years,2020-2021,'2020-2021',"posthoc_sdr_all_cause_periods.csv: iso3=KAZ, period=pandemic; column years_used"
+sdr_pre_years,2015-2019,'2015-2019',"posthoc_sdr_all_cause_periods.csv: iso3=KAZ, period=pre_pandemic; column years_used"
 sex_ratio_max,2.10,2.104,results_by_sex.csv: maximum over countries and windows; column men_to_women_rate_ratio
 sex_ratio_min,1.43,1.427,results_by_sex.csv: minimum over countries and windows; column men_to_women_rate_ratio
 std_1976_gap,3.4%,0.034,standard_population_check.csv: standard=ESP 1976; column median_absolute
@@ -142,6 +153,7 @@ tjk_sdr_circ_latest,1.90,1.895,"sdr_ratios.csv: measure=HFAMDB_275, iso3=TJK, wi
 tjk_sdr_ext_latest,0.37,0.37,"sdr_ratios.csv: measure=HFAMDB_377, iso3=TJK, window=latest; column ratio_to_who_euro"
 tjk_sdr_growth,1.17,1.170940170940171,"ratio of [posthoc_sdr_all_cause_periods.csv: iso3=TJK, period=latest; column ratio_to_who_euro] and [posthoc_sdr_all_cause_periods.csv: iso3=TJK, period=early; column ratio_to_who_euro]"
 tjk_sdr_ill_latest,4.01,4.015,"sdr_ratios.csv: measure=HFAMDB_782, iso3=TJK, window=latest; column ratio_to_who_euro"
+tjk_sdr_latest_years,2016-2017,'2016-2017',"posthoc_sdr_all_cause_periods.csv: iso3=TJK, period=latest; column years_used"
 tkm_between_all_causes,"29,686",29685.99,"section7_between.csv: iso3=TKM, sex=ALL, group=all_causes; column standardised_rate"
 tkm_between_ihd,"6,296",6295.58,"section7_between.csv: iso3=TKM, sex=ALL, group=ihd; column standardised_rate"
 tkm_between_other_circulatory,"3,586",3586.09,"section7_between.csv: iso3=TKM, sex=ALL, group=other_circulatory; column standardised_rate"
@@ -177,6 +189,7 @@ tkm_sdr_circ_latest,1.84,1.836,"sdr_ratios.csv: measure=HFAMDB_275, iso3=TKM, wi
 tkm_sdr_completeness_early,0.95,0.9497,"posthoc_sdr_all_cause_periods.csv: iso3=TKM, period=early; column completeness"
 tkm_sdr_completeness_latest,0.84,0.8355,"posthoc_sdr_all_cause_periods.csv: iso3=TKM, period=latest; column completeness"
 tkm_sdr_ill_latest,2.91,2.906,"sdr_ratios.csv: measure=HFAMDB_782, iso3=TKM, window=latest; column ratio_to_who_euro"
+tkm_sdr_latest_years,2009-2013,'2009-2013',"posthoc_sdr_all_cause_periods.csv: iso3=TKM, period=latest; column years_used"
 tkm_spread_cereb_main,196,-195.99,"section9_differences.csv: sensitivity=ill_defined_spread, kind=sign of rate change, iso3=TKM, sex=ALL, group=cerebrovascular; column main"
 tkm_spread_cereb_sens,144,143.77,"section9_differences.csv: sensitivity=ill_defined_spread, kind=sign of rate change, iso3=TKM, sex=ALL, group=cerebrovascular; column sensitivity_value"
 uzb_adjusted_all_causes,"26,756",26756.38,"posthoc_between_sensitivity.csv: variant=latest, iso3=UZB, group=all_causes; column adjusted_rate"
@@ -226,6 +239,7 @@ uzb_sdr_circ_latest,2.22,2.217,"sdr_ratios.csv: measure=HFAMDB_275, iso3=UZB, wi
 uzb_sdr_completeness_early,0.87,0.8653,"posthoc_sdr_all_cause_periods.csv: iso3=UZB, period=early; column completeness"
 uzb_sdr_completeness_pre,0.82,0.8181,"posthoc_sdr_all_cause_periods.csv: iso3=UZB, period=pre_pandemic; column completeness"
 uzb_sdr_ill_latest,0.23,0.232,"sdr_ratios.csv: measure=HFAMDB_782, iso3=UZB, window=latest; column ratio_to_who_euro"
+uzb_sdr_latest_years,2015-2019,'2015-2019',"posthoc_sdr_all_cause_periods.csv: iso3=UZB, period=latest; column years_used"
 who_files,7,7.0,sources.csv: number of WHO Mortality Database files
 who_files_date,2 September 2026,'2 September 2026',sources.csv: Last-Modified date of the WHO Mortality Database files
 (typed by hand),\bCOVID-19\b|\bSHA-256\b,,a name that contains a number
