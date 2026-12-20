@@ -20,7 +20,7 @@ The rows are 9,531 answers for deaths by age (435 all-cause answers, one per cou
 
 **Checking a rebuild.** The pull scripts rewrite `manifest.csv` in the working tree, and `uv run python scripts/check_manifest.py` compares the stored answers under `raw/` with the manifest of the last commit. For a YLL call the same hash means that the same deaths by age were passed to the tool, so the script shows which country, year, sex and cause group differ when WHO has revised its data. For the other tools the arguments are the query, and the hash adds nothing to it. On 2026-12-21 the script found all 33,381 calls unchanged on the author's machine, where the answers are stored.
 
-**What the hash does not hide.** Someone who tries out the possible deaths by age of a call with very few deaths can find the ones that give its hash. Of the 15,408 calls, 52 hold five deaths or fewer.
+**What the hash does not hide.** Someone who tries out the possible deaths by age of a call can find the ones that give its hash, and the derived tables give each call's total deaths and YLL, which narrows the search. This works for calls with few deaths: of the 15,408 calls, 52 hold five deaths or fewer, 150 hold ten or fewer and 390 hold twenty or fewer. The full deaths by age are in the repository's history in any case.
 
 ## The stored answers
 
