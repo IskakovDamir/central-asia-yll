@@ -9,7 +9,8 @@ passed to the tool with their deaths of unspecified age (spread in proportion, a
 every term of a group reports it, the neonatal and postneonatal split of age 0. The GBD table is a local file that
 IHME does not allow to be redistributed; its path goes to the server as an environment variable, so it is not
 written into the public manifest. Answers are stored under data/raw/yll/<table>/ and listed in data/manifest.csv.
-The manifest records the arguments of each call, which here are the deaths by age of the group (data/README.md).
+The arguments of these calls are the deaths by age of the group, so the manifest records the country, year, sex, cause
+group and life table of each call and the SHA-256 of its arguments, without the deaths (data/README.md).
 A group without registered deaths gets no tool call; its YLL are zero.
 """
 
@@ -22,6 +23,7 @@ from pathlib import Path
 from typing import Any
 
 from cayll.deaths import AgeDeaths, group_deaths
+from cayll.manifest import YLL_TOOL, yll_path, yll_query
 from cayll.server import Server
 from cayll.years import COUNTRIES, SEXES, YEARS
 
@@ -65,8 +67,8 @@ async def main(life_table: str, env: dict[str, str] | None) -> None:
                         if args is None:
                             skipped += 1
                             continue
-                        store = Path("yll") / life_table / iso3 / str(year) / sex / f"{name}.json"
-                        await server.call("compute_years_of_life_lost", args, store)
+                        query = yll_query(life_table, iso3, year, sex, name)
+                        await server.call(YLL_TOOL, args, yll_path(query), query)
                         calls += 1
                 server.flush()
             print(f"{iso3} done ({calls} calls so far)", flush=True)

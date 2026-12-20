@@ -2,15 +2,14 @@
 
 Results go to ``data/raw/`` (kept out of git because of the WHO Mortality Database terms) and each stored file is
 listed in ``data/manifest.csv`` (in git) with its SHA-256, so a number can be traced to the exact stored answer.
-The manifest also records the arguments of every call. For ``compute_years_of_life_lost`` these are the deaths by
-age that were passed to the tool, so the manifest itself holds data derived from the WHO Mortality Database
-(data/README.md).
+The manifest also records the fields that identify each call and the SHA-256 of its arguments (``cayll.manifest``).
+The arguments themselves stay in the stored file, because those of ``compute_years_of_life_lost`` are deaths by age
+derived from the WHO Mortality Database (data/README.md).
 """
 
 from __future__ import annotations
 
 import csv
-import hashlib
 import json
 import os
 import re
@@ -24,10 +23,11 @@ from typing import Any, Self
 from mcp.client import Client
 from mcp.client.stdio import StdioServerParameters
 
+from cayll.manifest import FIELDS, arguments_sha256, query_text, sha256
+
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "raw"
 MANIFEST = ROOT / "data" / "manifest.csv"
-MANIFEST_FIELDS = ["path", "sha256", "retrieved_at", "tool", "arguments", "source_files"]
 
 
 def utc_now() -> str:
@@ -76,9 +76,16 @@ class Server:
         self.flush()
         await self._stack.aclose()
 
-    async def call(self, tool: str, arguments: dict[str, Any], store_as: Path) -> dict[str, Any]:
-        """Call a tool, store its structured answer under ``data/raw/<store_as>``, and return it."""
+    async def call(
+        self, tool: str, arguments: dict[str, Any], store_as: Path, query: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
+        """Call a tool, store its structured answer under ``data/raw/<store_as>``, and return it.
+
+        ``query`` names the fields that identify the call in the public manifest. It is needed when the arguments
+        hold data, such as deaths by age; without it the arguments are the query.
+        """
         assert self.client is not None
+        identified_by = query_text(arguments, query)
         retrieved_at = utc_now()
         result = await self.client.call_tool(tool, arguments)
         if result.is_error:
@@ -92,10 +99,11 @@ class Server:
         self._manifest_rows.append(
             {
                 "path": str(path.relative_to(ROOT)),
-                "sha256": hashlib.sha256(data).hexdigest(),
+                "sha256": sha256(data),
                 "retrieved_at": retrieved_at,
                 "tool": tool,
-                "arguments": json.dumps(arguments, sort_keys=True),
+                "query": identified_by,
+                "arguments_sha256": arguments_sha256(arguments),
                 "source_files": _source_files(content),
             }
         )
@@ -112,7 +120,7 @@ class Server:
         rows.update({r["path"]: r for r in self._manifest_rows})
         MANIFEST.parent.mkdir(parents=True, exist_ok=True)
         with MANIFEST.open("w", newline="") as handle:
-            writer = csv.DictWriter(handle, fieldnames=MANIFEST_FIELDS)
+            writer = csv.DictWriter(handle, fieldnames=FIELDS)
             writer.writeheader()
             for key in sorted(rows):
                 writer.writerow(rows[key])
