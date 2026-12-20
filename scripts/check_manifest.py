@@ -7,9 +7,10 @@ Usage:
 The pull scripts rewrite data/manifest.csv in the working tree, so a rebuild is compared with the committed version.
 For every row the script computes the SHA-256 of the arguments in the stored answer and compares it, the tool and the
 query with the row. For a YLL call the arguments are the deaths by age of a cause group, so the same hash means that
-the rebuild passed the same deaths to the tool. The script fails when a call differs. It also counts the files that
-are the same byte for byte, which only the copies on the author's machine are, since each file holds its retrieval
-time. Rows without a stored answer are counted by folder and are no failure: the GBD step is optional.
+the rebuild passed the same deaths to the tool. The script fails when a call differs or when a stored answer has no
+row, as happens when a cause group had no deaths before. It also counts the files that are the same byte for byte,
+which only the copies on the author's machine are, since each file holds its retrieval time. Rows without a stored
+answer are counted by folder and are no failure: the GBD step is optional.
 """
 
 from __future__ import annotations
@@ -43,8 +44,12 @@ def main(commit: str) -> None:
     print(f"{found.same_file:,} stored files are the same byte for byte")
     for row in found.different[:20]:
         print(f"  differs: {row['path']}")
-    if found.different:
-        raise SystemExit(f"{len(found.different):,} calls differ from the manifest")
+    for path in found.unlisted[:20]:
+        print(f"  no row: {path}")
+    if found.different or found.unlisted:
+        raise SystemExit(
+            f"{len(found.different):,} calls differ and {len(found.unlisted):,} stored answers have no row"
+        )
     if not stored:
         raise SystemExit("there is nothing to compare: run the pull scripts first")
 

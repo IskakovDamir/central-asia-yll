@@ -81,13 +81,15 @@ def test_a_rebuild_with_the_same_deaths_passes_and_one_other_death_is_found(tmp_
     assert (found.same, found.different) == (0, [row])
 
 
-def test_a_row_of_another_group_and_a_row_without_an_answer_are_told_apart(tmp_path):
+def test_another_group_a_row_without_an_answer_and_an_answer_without_a_row_are_told_apart(tmp_path):
     row = stored(tmp_path, DEATHS)
     other = {**row, "query": manifest.canonical({**QUERY, "cause_group": "homicide"})}
     absent = {**row, "path": "data/raw/yll/gbd/KAZ/1991/ALL/suicide.json"}
     found = manifest.compare([other, absent], tmp_path)
     assert found.different == [other]
     assert found.missing == {"data/raw/yll/gbd": 1}
+    assert found.unlisted == []
+    assert manifest.compare([absent], tmp_path).unlisted == [row["path"]]
 
 
 def test_a_call_writes_its_query_and_the_hash_and_keeps_the_deaths_out(tmp_path, monkeypatch):

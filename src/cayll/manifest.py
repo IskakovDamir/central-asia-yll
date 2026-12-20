@@ -62,12 +62,16 @@ def yll_path(query: dict[str, Any]) -> Path:
 
 @dataclass
 class Comparison:
-    """What comparing the stored answers with a manifest found; ``different`` lists the rows whose call differs."""
+    """What comparing the stored answers with a manifest found.
+
+    ``different`` lists the rows whose call differs and ``unlisted`` the stored answers that have no row.
+    """
 
     same: int = 0
     same_file: int = 0
     different: list[dict[str, str]] = field(default_factory=list)
     missing: Counter[str] = field(default_factory=Counter)
+    unlisted: list[str] = field(default_factory=list)
 
 
 def same_call(row: dict[str, str], tool: str, arguments: dict[str, Any]) -> bool:
@@ -87,7 +91,9 @@ def compare(rows: Iterable[dict[str, str]], root: Path) -> Comparison:
     new pull. A row without a stored answer is counted under its folder.
     """
     out = Comparison()
+    listed = set()
     for row in rows:
+        listed.add(row["path"])
         path = root / row["path"]
         if not path.exists():
             out.missing["/".join(row["path"].split("/")[:4])] += 1
@@ -99,4 +105,6 @@ def compare(rows: Iterable[dict[str, str]], root: Path) -> Comparison:
         else:
             out.different.append(row)
         out.same_file += sha256(data) == row["sha256"]
+    stored = {path.relative_to(root).as_posix() for path in (root / "data" / "raw").rglob("*.json")}
+    out.unlisted = sorted(stored - listed)
     return out
