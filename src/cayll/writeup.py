@@ -1093,6 +1093,7 @@ TYPED = [  # (pattern, what it is and where it comes from); patterns are applied
     ),
     (r"\babove 1\b", "the ratio at which two rates are equal"),
     (r"\b13th\b", "Aimyshev et al. 2025 (Sources)"),
+    (r"\bBox 1\.2\b|\bврезка 1\.2\b", "a box of the OECD review of 2018 (Sources)"),
     (r"\b40\.39%|\b33\.38%", "Akhmedullin et al. 2026 (Sources)"),
     (r"\b2000-2023\b", "the years in the title of WHO's methods paper (Sources)"),
     (r"\b2014-2022\b", "the years of the records analysed by Aimyshev et al. 2025 and Akhmedullin et al. 2026"),

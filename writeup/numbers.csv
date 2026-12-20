@@ -299,6 +299,7 @@ who_files_date,2 September 2026,'2 September 2026',sources.csv: Last-Modified da
 (typed by hand),\bages? (?:70-74|75-79|75)\b|\b75 and over\b|\bвозраст 75 лет\b,,an age or age group that names a column of posthoc_kazakhstan_by_age.csv
 (typed by hand),\babove 1\b,,the ratio at which two rates are equal
 (typed by hand),\b13th\b,,Aimyshev et al. 2025 (Sources)
+(typed by hand),\bBox 1\.2\b|\bврезка 1\.2\b,,a box of the OECD review of 2018 (Sources)
 (typed by hand),\b40\.39%|\b33\.38%,,Akhmedullin et al. 2026 (Sources)
 (typed by hand),\b2000-2023\b,,the years in the title of WHO's methods paper (Sources)
 (typed by hand),\b2014-2022\b,,the years of the records analysed by Aimyshev et al. 2025 and Akhmedullin et al. 2026
