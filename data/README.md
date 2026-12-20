@@ -10,12 +10,17 @@ This page says what each file holds, what the records of the analysis show and w
 - `sha256`: the SHA-256 of that stored file.
 - `retrieved_at`: when the call was made (UTC).
 - `tool`: the tool that was called.
-- `arguments`: the arguments of the call, as JSON.
+- `query`: the fields that identify the call, as JSON: the country, year, sex and cause, or the measure and its settings. For a YLL call they are the country, year, sex, cause group and life table.
+- `arguments_sha256`: the SHA-256 of the full arguments of the call, written as JSON the way Python's `json.dumps(arguments, sort_keys=True)` writes them (sorted keys, `", "` and `": "` as separators) and encoded as UTF-8.
 - `source_files`: the WHO raw files the answer was computed from, each with its Last-Modified date. It is empty for the YLL and SDR answers.
 
 The rows are 9,531 answers for deaths by age (435 all-cause answers, one per country, year and sex, and 9,096 cause queries), 7,785 answers for the List 1 categories of the latest windows, 30 answers for WHO/Europe's death rates, 627 answers for nervous system codes, and 7,704 YLL answers with each of the two life tables. (The commit that added the manifest gave 9,096 as the number of answers; that is the number of cause queries only.)
 
-**The manifest contains data derived from the WHO Mortality Database.** For the 15,408 calls of `compute_years_of_life_lost`, the `arguments` column holds what was passed to the tool: the registered deaths in each age group, the deaths of unspecified age and, where it was known, the split of infant deaths, for every cause group, country, year and sex. An earlier version of this page said that the repository held a manifest and derived tables with counts and ratios only. That was true of the stored files under `raw/`, which are not in the repository, and it was not true of this column, which has been in the repository's history since 2026-12-08. The WHO Mortality Database terms ask that anyone who wants the data be referred to WHO. Whether this column stays is the author's decision and is open; this revision describes the column and does not remove it. For the other tools the column holds only the query (country, year, cause and sex, or a measure code).
+**What earlier versions of the manifest held.** The arguments of the 15,408 calls of `compute_years_of_life_lost` are the registered deaths in each age group, the deaths of unspecified age and, where it was known, the split of infant deaths, for every cause group, country, year and sex. They are derived from the WHO Mortality Database, whose terms ask that anyone who wants the data be referred to WHO. From 2026-12-08 to 2026-12-21 the manifest held them as text in a column `arguments`. The current version holds the query and the hash in place of that column (amendment 10 of the plan). **The earlier versions of the file remain in the repository's history, with the deaths by age in them.** An earlier version of this page said that the repository held a manifest and derived tables with counts and ratios only, which was not true of that column.
+
+**Checking a rebuild.** The pull scripts rewrite `manifest.csv` in the working tree, and `uv run python scripts/check_manifest.py` compares the stored answers under `raw/` with the manifest of the last commit. For a YLL call the same hash means that the same deaths by age were passed to the tool, so the script shows which country, year, sex and cause group differ when WHO has revised its data. For the other tools the arguments are the query, and the hash adds nothing to it. On 2026-12-21 the script found all 33,381 calls unchanged on the author's machine, where the answers are stored.
+
+**What the hash does not hide.** Someone who tries out the possible deaths by age of a call with very few deaths can find the ones that give its hash. Of the 15,408 calls, 52 hold five deaths or fewer.
 
 ## The stored answers
 
@@ -23,7 +28,7 @@ The rows are 9,531 answers for deaths by age (435 all-cause answers, one per cou
 
 ## What the records show and do not show
 
-- **Hashes.** Each stored answer includes its retrieval time, and the WHO answers also include the time the server downloaded the raw file, so the SHA-256 in the manifest covers those times. A new pull gives other hashes even when WHO's data are unchanged. The hashes tie the derived tables to the copies on the author's machine (all 33,381 stored files matched the manifest on 2026-12-09), and nobody else can reproduce them. What can be reproduced is the derived tables.
+- **Hashes.** Each stored answer includes its retrieval time, and the WHO answers also include the time the server downloaded the raw file, so the SHA-256 of the stored file (`sha256`) covers those times. A new pull gives other hashes even when WHO's data are unchanged. The hashes tie the derived tables to the copies on the author's machine (all 33,381 stored files matched the manifest on 2026-12-09), and nobody else can reproduce them. What can be reproduced is the derived tables and, from unchanged WHO files, the hashes of the arguments (`arguments_sha256`), which hold no time.
 - **WHO's raw files.** The stored answers record each file's name, Last-Modified date, size and ETag as WHO's server sent them, and no checksum, although plan section 10 promised one. `derived/sources.csv` collects what they record. The SHA-256 values below were computed on 2026-12-09 from the copies in the server's cache on the author's machine, whose sizes and download times are the ones in the stored answers.
 
 | File | Last-Modified | Bytes | Downloaded (UTC) | SHA-256 of the cached copy |
