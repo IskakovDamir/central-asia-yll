@@ -1446,9 +1446,9 @@ paper_claim("{{kaz_latest_share_circulatory}} of YLL in Kazakhstan to {{uzb_late
             lambda: all(first(c, "latest") == "circulatory" for c in C)
             and extremes(YC, "share_of_yll", window="latest", sex="ALL", rank="1") == ("KAZ", "UZB"),
             f"{YC}: rank 1, latest, sex=ALL; circulatory in every country, lowest share KAZ, highest UZB")  # fmt: skip
-paper_claim("Six of the eleven amendments are dated before the results they concern",
-            lambda: len(plan_amendments()) == 11 and sum(", before " in h for h in plan_amendments()) == 6,
-            "ANALYSIS_PLAN.md: headings of the amendments; eleven in all, six dated before the results they concern")  # fmt: skip
+paper_claim("Six of the twelve amendments are dated before the results they concern",
+            lambda: len(plan_amendments()) == 12 and sum(", before " in h for h in plan_amendments()) == 6,
+            "ANALYSIS_PLAN.md: headings of the amendments; twelve in all, six dated before the results they concern")  # fmt: skip
 for en in ("with GBD's life table, which does not use the split, they gave the same YLL",
            "no rank of the main analysis changed"):  # fmt: skip
     paper_claim(en, *as_in_writeup(en))
