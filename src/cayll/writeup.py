@@ -1487,6 +1487,8 @@ paper_claim("{{kaz_latest_share_circulatory}} of YLL in Kazakhstan to {{uzb_late
             lambda: all(first(c, "latest") == "circulatory" for c in C)
             and extremes(YC, "share_of_yll", window="latest", sex="ALL", rank="1") == ("KAZ", "UZB"),
             f"{YC}: rank 1, latest, sex=ALL; circulatory in every country, lowest share KAZ, highest UZB")  # fmt: skip
+# A new amendment heading in ANALYSIS_PLAN.md makes this claim fail until the sentence counts it, so the heading, the
+# sentence of the manuscript and the numbers of this test go into one commit (see amendment 12, item 5b).
 paper_claim("Six of the twelve amendments are dated before the results they concern",
             lambda: len(plan_amendments()) == 12 and sum(", before " in h for h in plan_amendments()) == 6,
             "ANALYSIS_PLAN.md: headings of the amendments; twelve in all, six dated before the results they concern")  # fmt: skip
