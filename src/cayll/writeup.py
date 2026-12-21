@@ -651,8 +651,9 @@ def fmt(value: str, how: Callable[[float], str]) -> str:
 def table_results(paper: bool = False) -> tuple[str, str]:
     """The table at the top: one column per country.
 
-    With paper=True it is Table 3 of the manuscript: shorter row labels (its caption gives the years of GBD's row)
-    and the caveats as the manuscript words them after its reviews of 2026-12-21. The write-up keeps its own.
+    With paper=True it is Table 3 of the manuscript, with shorter row labels (its caption gives the years of GBD's
+    row). The caveats are the same in both: the manuscript worded them after its reviews of 2026-12-21, and the
+    write-up and the Russian summary follow that wording since amendment 12.
     """
     early = cell(Q, "years", iso3="KAZ", window="early", sex="ALL")
     # GBD 2023 ends in 2023, so the GBD row covers fewer years than the latest window of some countries.
@@ -680,17 +681,24 @@ def table_results(paper: bool = False) -> tuple[str, str]:
                f"Смертность от всех причин относительно Европейского региона ВОЗ, {early} годы",
                "То же в последние годы до 2020 года", "Главная оговорка"],
     }[LANG]  # fmt: skip
+    kgz_gbd = fmt(cell(BM, "gbd_all_cause_ratio", iso3="KGZ", window="latest"), r2)
     caveats = {
-        "en": ["two abrupt shifts in the shares of the cause groups, read here as changes in coding",
-               "registration below the completeness rule and falling",
+        "en": [("two shifts in the shares of the cause groups, read here as changes in coding; many deaths coded G93 "
+                "or R00-R99"),
+               ("registered deaths below 0.80 of the UN's estimate and falling against it; the GBD benchmark is "
+                f"{kgz_gbd}"),
                "registration below the rule in both windows; years without data",
                "no data after the latest window; many ill-defined causes",
-               "no death under the COVID-19 codes and a surge under B34.2; the two benchmarks disagree"],
-        "ru": ["два резких сдвига в долях групп причин, которые здесь толкуются как изменения в кодировании",
-               "полнота регистрации ниже порога и снижается",
+               ("no death under the COVID-19 codes and many under B34.2; many deaths under other circulatory codes; the "
+                "two benchmarks disagree")],
+        "ru": [("два сдвига в долях групп причин, которые здесь толкуются как изменения в кодировании; много смертей "
+                "с кодами G93 и R00-R99"),
+               ("зарегистрированных смертей меньше 0,80 от оценки ООН, и эта доля снижается; ориентир GBD равен "
+                f"{kgz_gbd}"),
                "полнота ниже порога в обоих периодах; есть годы без данных",
                "нет данных после последнего периода; много неточно обозначенных причин (R00-R99)",
-               "нет смертей с кодами COVID-19 и всплеск смертей с кодом B34.2; два ориентира расходятся"],
+               ("нет смертей с кодами COVID-19 и много смертей с кодом B34.2; много смертей с другими кодами болезней "
+                "системы кровообращения; два ориентира расходятся")],
     }[LANG]  # fmt: skip
     not_compared = {"en": "not compared", "ru": "не сравнивается"}[LANG]
 
@@ -719,20 +727,11 @@ def table_results(paper: bool = False) -> tuple[str, str]:
         caveats,
     ]
     if paper:
-        kgz_gbd = fmt(cell(BM, "gbd_all_cause_ratio", iso3="KGZ", window="latest"), r2)
         labels = ["Latest window", "Registered deaths / UN estimate, latest window",
                   "Registered YLL / GBD YLL, latest window", f"Largest group by YLL, {early}",
                   "Largest group by YLL, latest window", f"Age-standardised YLL rate, latest window / {early}",
                   f"All-cause death rate / WHO European Region, {early}", "The same, last years before 2020",
                   "Main caveat"]  # fmt: skip
-        body[-1] = [("two shifts in the shares of the cause groups, read here as changes in coding; many deaths "
-                     "coded G93 or R00-R99"),
-                    ("registered deaths below 0.80 of the UN's estimate and falling against it; the GBD benchmark is "
-                     f"{kgz_gbd}"),
-                    "registration below the rule in both windows; years without data",
-                    "no data after the latest window; many ill-defined causes",
-                    ("no death under the COVID-19 codes and many under B34.2; many deaths under other circulatory "
-                     "codes; the two benchmarks disagree")]  # fmt: skip
     out = markdown(["", *COUNTRY[LANG].values()], [[label, *line] for label, line in zip(labels, body, strict=True)])
     used = f"{Q}, {G} (all_causes), {YC} (rank 1), {W} (all_causes), {SP}; sex=ALL"
     return f"{out}\n\n{IHME_LINE}", used
@@ -1078,6 +1077,11 @@ claim("the rise in digestive diseases coincides with the step of 2013", "",
 claim("goes on rising in every year to 2019", "",
       lambda: all(yearly_share("diabetes", y) > yearly_share("diabetes", y - 1) for y in range(2013, 2020)),
       f"{DS}: KAZ, diabetes; the share rises in every year from 2013 to 2019")  # fmt: skip
+claim("with the steepest change of both from 2010 to 2011", "",
+      lambda: all(max(range(2009, 2013), key=lambda y: sign * (yearly_share(g, y) - yearly_share(g, y - 1)))
+                  == 2011 for g, sign in (("ill_defined", 1), ("circulatory", -1))),
+      f"{DS}: KAZ, 2008 to 2012; the largest yearly rise of ill_defined and fall of circulatory are both "
+      "2010 to 2011")  # fmt: skip
 claim("Kazakhstan's changes in eight cause groups are treated as unreliable",
       "Изменения восьми групп причин у Казахстана между периодами в анализе отнесены к ненадёжным",
       lambda: len(rows(W, iso3="KAZ", sex="ALL", unreliable_coding_change="True")) == 8,
@@ -1086,7 +1090,7 @@ claim("none of which shows a rise in nervous system codes of this size", "",
       lambda: max(float(r["nervous_g00_g99_share"]) for r in rows(N, sex="ALL") if r["iso3"] != "KAZ")
       < 0.5 * value(N, "nervous_g00_g99_share", iso3="KAZ", year="2024", sex="ALL"),
       f"{N}: sex=ALL; column nervous_g00_g99_share")  # fmt: skip
-claim("Uzbekistan has no death under the COVID-19 codes and a surge of deaths under B34.2",
+claim("Uzbekistan has no death under the COVID-19 codes and many deaths under B34.2",
       "нет ни одной смерти с кодами COVID-19",
       lambda: all(r["covid_group"] == "0" for r in rows(CV, iso3="UZB"))
       and value(CV, "coronavirus_code_deaths", iso3="UZB", year="2020")
@@ -1121,20 +1125,51 @@ claim("The ratio to the regional rate was higher in the last five years before t
       lambda: {c for c in C if len(period_years(c, "pre_pandemic")) == 5 and grew(c, "ratio_to_who_euro") > 1}
       == {"KAZ", "KGZ", "UZB"},
       f"{SP}: the countries with five years in pre_pandemic; column ratio_to_who_euro, periods early and pre_pandemic")  # fmt: skip
-claim("so the gap to the Region widened in these two countries", "поэтому разрыв с регионом в этих двух странах вырос",
-      lambda: {c for c in C if rows(SP, iso3=c, period="pre_pandemic") and grew(c, "completeness") < 1
-               and grew(c, "ratio_to_who_euro") > max(1, grew(c, "completeness"))} == {"KGZ", "UZB"},
-      f"{SP}: the ratio grew, by more than completeness, and completeness fell; periods early and pre_pandemic")  # fmt: skip
+
+
+def gbd_bench(c: str, window: str) -> float:
+    return value(BM, "gbd_all_cause_ratio", iso3=c, window=window)
+
+
+def gap_widened(c: str) -> bool:
+    """Whether the gap to the Region widened by the UN-based benchmark without the GBD benchmark rising by more.
+
+    The ratio to the Region rose while completeness against the UN's estimate fell (periods early and pre_pandemic),
+    and the GBD benchmark (windows early and latest) did not rise by a larger factor than the ratio.
+    """
+    ratio = grew(c, "ratio_to_who_euro")
+    return ratio > 1 > grew(c, "completeness") and gbd_bench(c, "latest") / gbd_bench(c, "early") <= ratio
+
+
+claim("so by the UN-based benchmark the gap to the Region widened", "поэтому по ориентиру ООН разрыв с регионом вырос",
+      lambda: grew("UZB", "ratio_to_who_euro") > 1 > grew("UZB", "completeness"),
+      f"{SP}: UZB; the ratio to the Region rose and completeness against the UN fell over the same years "
+      "(early and pre_pandemic)")  # fmt: skip
+claim("years that the ratio does not cover and that include the pandemic", "",
+      lambda: gbd_bench("UZB", "latest") < gbd_bench("UZB", "early")
+      and int(cell(SP, "period_years", iso3="UZB", period="pre_pandemic")[-4:])
+      < int(cell(BM, "years", iso3="UZB", window="latest")[:4]) <= 2020,
+      f"{BM} and {SP}: UZB; the GBD benchmark fell (early and latest), and its latest years start after the "
+      "last year of the pre-pandemic ratio and no later than 2020")  # fmt: skip
+claim("so nothing is concluded about Kyrgyzstan's gap", "поэтому о разрыве Кыргызстана вывода нет",
+      lambda: grew("KGZ", "ratio_to_who_euro") > 1 > grew("KGZ", "completeness")
+      and gbd_bench("KGZ", "latest") / gbd_bench("KGZ", "early") > grew("KGZ", "ratio_to_who_euro"),
+      f"{SP} and {BM}: KGZ; completeness against the UN fell while the GBD benchmark rose by a larger factor than "
+      "the ratio to the Region")  # fmt: skip
 claim("completeness rose by the same factor", "полнота регистрации выросла во столько же раз",
       lambda: grew("KAZ", "completeness") > 1
       and r2(grew("KAZ", "ratio_to_who_euro")) == r2(grew("KAZ", "completeness"))
       and r2(NUMBERS["kaz_sdr_per_completeness_early"][0]()[0]) == r2(NUMBERS["kaz_sdr_per_completeness_pre"][0]()[0]),
       f"{SP}: KAZ, periods early and pre_pandemic; the two factors and the two ratios per completeness agree to "
       "two decimals")  # fmt: skip
-claim("Kazakhstan and Tajikistan are left out of the statement that the gap widened",
-      "Казахстан и Таджикистан в утверждение о росте разрыва не входят",
-      lambda: {c for c in C if rows(SP, iso3=c, period="pre_pandemic") and grew(c, "completeness") > 1}
-      == {"KAZ", "TJK"}, f"{SP}: the countries whose completeness rose between early and pre_pandemic")  # fmt: skip
+claim("Kazakhstan, Kyrgyzstan and Tajikistan are left out of the statement that the gap widened",
+      "Казахстан, Кыргызстан и Таджикистан в утверждение о росте разрыва не входят",
+      lambda: {c for c in C if rows(SP, iso3=c, period="pre_pandemic") and grew(c, "ratio_to_who_euro") > 1
+               and not gap_widened(c)} == {"KAZ", "KGZ", "TJK"}
+      and {c for c in C if rows(SP, iso3=c, period="pre_pandemic") and gap_widened(c)} == {"UZB"},
+      f"{SP} and {BM}: the countries whose ratio to the Region rose between early and pre_pandemic, less those whose "
+      "completeness against the UN fell while the GBD benchmark rose by no larger factor than the ratio "
+      "(only UZB)")  # fmt: skip
 claim("Turkmenistan's series ends in 2013", "Ряд Туркменистана заканчивается 2013 годом",
       lambda: cell(SP, "years_used", iso3="TKM", period="latest").endswith("2013")
       and not rows(SP, iso3="TKM", period="pre_pandemic"), f"{SP}: TKM")  # fmt: skip
@@ -1463,32 +1498,12 @@ for phrase in ("cause shares of Tajikistan and Turkmenistan include many ill-def
                 f"{Q}: latest, sex=ALL; the windows with ill_defined_share of 0.10 or more are TJK's and TKM's")  # fmt: skip
 
 
-# Claims added after the reviews of the manuscript on 2026-12-21.
-
-
-def sdr_grew(c: str, column: str, period: str = "pre_pandemic") -> float:
-    return value(SP, column, iso3=c, period=period) / value(SP, column, iso3=c, period="early")
-
-
-def gbd_bench(c: str, window: str) -> float:
-    return value(BM, "gbd_all_cause_ratio", iso3=c, window=window)
-
-
-paper_claim("so by the UN-based benchmark the gap to the Region widened",
-            lambda: sdr_grew("UZB", "ratio_to_who_euro") > 1 > sdr_grew("UZB", "completeness"),
-            f"{SP}: UZB; the ratio to the Region rose and completeness against the UN fell over the same years "
-            "(early and pre_pandemic)")  # fmt: skip
-paper_claim("years that the ratio does not cover and that include the pandemic",
-            lambda: gbd_bench("UZB", "latest") < gbd_bench("UZB", "early")
-            and int(cell(SP, "period_years", iso3="UZB", period="pre_pandemic")[-4:])
-            < int(cell(BM, "years", iso3="UZB", window="latest")[:4]) <= 2020,
-            f"{BM} and {SP}: UZB; the GBD benchmark fell (early and latest), and its latest years start after the "
-            "last year of the pre-pandemic ratio and no later than 2020")  # fmt: skip
-paper_claim("so nothing is concluded about Kyrgyzstan's gap",
-            lambda: sdr_grew("KGZ", "ratio_to_who_euro") > 1 > sdr_grew("KGZ", "completeness")
-            and gbd_bench("KGZ", "latest") / gbd_bench("KGZ", "early") > sdr_grew("KGZ", "ratio_to_who_euro"),
-            f"{SP} and {BM}: KGZ; completeness against the UN fell while the GBD benchmark rose by a larger factor than "
-            "the ratio to the Region")  # fmt: skip
+# Claims added after the reviews of the manuscript on 2026-12-21. Since amendment 12 the write-up words four of them
+# in the same way, and those four take the test of the write-up's claim.
+for en in ("so by the UN-based benchmark the gap to the Region widened",
+           "years that the ratio does not cover and that include the pandemic",
+           "so nothing is concluded about Kyrgyzstan's gap"):  # fmt: skip
+    paper_claim(en, *as_in_writeup(en))
 paper_claim("and it also turns into rises the falls of diabetes",
             lambda: {(r["iso3"], r["sex"], r["group"]) for r in rows(D, sensitivity="ill_defined_spread",
                                                                     kind="sign of rate change")}
@@ -1504,10 +1519,7 @@ paper_claim("Kazakhstan's registered deaths exceed the UN's estimate in 2012, 20
             == ["2012", "2019", "2023"],
             f"{QY}: KAZ, sex=ALL; the years with completeness above 1")  # fmt: skip
 paper_claim("with the steepest change of both from 2010 to 2011",
-            lambda: all(max(range(2009, 2013), key=lambda y: sign * (yearly_share(g, y) - yearly_share(g, y - 1)))
-                        == 2011 for g, sign in (("ill_defined", 1), ("circulatory", -1))),
-            f"{DS}: KAZ, 2008 to 2012; the largest yearly rise of ill_defined and fall of circulatory are both "
-            "2010 to 2011")  # fmt: skip
+            *as_in_writeup("with the steepest change of both from 2010 to 2011"))  # fmt: skip
 paper_claim("is above 10% in two of the five years of its latest window",
             lambda: sum(yearly_share("ill_defined", y) > 0.10 for y in range(2020, 2025)) == 2
             and cell(Q, "years", iso3="KAZ", window="latest", sex="ALL") == "2020-2024",
