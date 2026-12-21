@@ -56,7 +56,9 @@ def combine(terms: list[tuple[float, AgeDeaths]]) -> AgeDeaths:
     out = AgeDeaths(groups=dict.fromkeys(starts, 0.0))
     for i, start in enumerate(starts):
         out.ends[start] = starts[i + 1] - 1 if i + 1 < len(starts) else None
-    split_ok = starts[:2] == [0, 1]
+    # With no age group at all, no term has deaths of known age, so none at age 0: the split is 0 and 0, as for a
+    # single answer without deaths at age 0 (ANALYSIS_PLAN.md, amendment 11).
+    split_ok = starts[:2] == [0, 1] or not starts
     for weight, item in terms:
         for start, deaths in item.groups.items():
             key = max((s for s in starts if s <= start), default=None)

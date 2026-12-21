@@ -39,3 +39,28 @@ def test_a_term_without_deaths_adds_nothing():
     out = combine([(1.0, a), (-1.0, empty)])
     assert out.groups == {0: 4.0, 1: 1.0}
     assert empty.neonatal == 0.0
+
+
+def test_a_group_without_deaths_keeps_the_infant_split_of_the_residual_group():
+    """Amendment 11: a group with no deaths (COVID-19 before 2020) has a split of 0 and 0, so all other keeps its own."""
+    everything = AgeDeaths.from_answer(
+        answer([(0, 0, 5), (1, None, 3)], infant={"neonatal": 3, "postneonatal": 2, "consistent": True})
+    )
+    named = AgeDeaths.from_answer(
+        answer([(0, 0, 1), (1, None, 1)], infant={"neonatal": 1, "postneonatal": 0, "consistent": True})
+    )
+    no_deaths = combine([(1.0, AgeDeaths.from_answer(answer([])))])
+    assert no_deaths.groups == {}
+    assert (no_deaths.neonatal, no_deaths.postneonatal) == (0.0, 0.0)
+    residual = combine([(1.0, everything), (-1.0, named), (-1.0, no_deaths)])
+    assert residual.groups == {0: 4.0, 1: 2.0}
+    assert (residual.neonatal, residual.postneonatal) == (2.0, 2.0)
+
+
+def test_a_group_with_deaths_at_age_0_and_no_split_still_drops_the_split():
+    everything = AgeDeaths.from_answer(
+        answer([(0, 0, 5), (1, None, 3)], infant={"neonatal": 3, "postneonatal": 2, "consistent": True})
+    )
+    unsplit = combine([(1.0, AgeDeaths.from_answer(answer([(0, 0, 1), (1, None, 1)])))])
+    assert unsplit.neonatal is None
+    assert combine([(1.0, everything), (-1.0, unsplit)]).neonatal is None
