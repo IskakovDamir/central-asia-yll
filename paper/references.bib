@@ -1,0 +1,490 @@
+% References for paper/manuscript.md, read by pandoc's citeproc as BibLaTeX.
+%
+% Every entry was checked on 2026-12-21 by an AI agent (Claude Code), and the author still has to open and read each
+% source before submission. Entries with a Crossref DOI copy authors, title, journal, year, volume, issue and pages
+% from the Crossref record; the DataCite DOI and the Eurostat DOI were checked at their registration agencies; entries
+% without a DOI were checked against the page the URL answers with. What each source is cited for was checked against
+% its abstract, its full text where it is open, or the page itself. The notes on what each source supports, and how
+% it was checked, are kept with the drafting notes outside the repository. Fields that pandoc's Chicago style does not
+% print for dated entries (note, urldate) are kept as records; what a reader needs (the version of a data set, the
+% date of download, a locator) is in howpublished, which it prints.
+%
+% Dashes: titles and page ranges hold hyphens only. citeproc writes an en dash into page ranges, and
+% paper/filter.lua turns it back into a hyphen.
+
+% ---------------------------------------------------------------------------------------------------------------
+% Sources of the analysis (the "Sources" section of WRITEUP.md)
+% ---------------------------------------------------------------------------------------------------------------
+
+@misc{who2026mortalitydb,
+  author       = {{World Health Organization}},
+  title        = {{WHO} Mortality Database},
+  year         = {2026},
+  howpublished = {Raw data files: ICD-9 last updated on 29 March 2017, ICD-10 parts 1 to 3 on 1 February 2025 and parts
+                  4 to 6 on 23 February 2026, as WHO's page gives them; downloaded through who-europe-mcp on 8 December
+                  2026},
+  url          = {https://www.who.int/data/data-collection-tools/who-mortality-database},
+  urldate      = {2026-12-08},
+  note         = {The HTTP Last-Modified date of every raw file was 2 September 2026 (data/derived/sources.csv)},
+}
+
+@misc{who2026mdbdoc,
+  author       = {{World Health Organization}},
+  title        = {{WHO} Mortality Database: documentation},
+  year         = {2026},
+  howpublished = {PDF file with information on the database, file specifications and lists of causes of death, last
+                  updated on 23 February 2026; Table 6 (list 09N) and Table 8 (Mortality Tabulation List 1)},
+  url          = {https://www.who.int/data/data-collection-tools/who-mortality-database},
+  urldate      = {2026-12-21},
+}
+
+@report{who2026ghemethods,
+  author       = {{World Health Organization}},
+  title        = {{WHO} methods and data sources for global burden of disease estimates 2000-2023},
+  type         = {Global Health Estimates Technical Paper},
+  number       = {WHO/HSD/DDA/GHE/2026.3},
+  note         = {The running header gives WHO/HSD/DDA; the cover prints WHO/DSA/DDA},
+  institution  = {World Health Organization},
+  location     = {Geneva},
+  date         = {2026-09},
+  url          = {https://cdn.who.int/media/docs/default-source/gho-documents/global-health-estimates/ghe2023_daly_methods.pdf},
+}
+
+@misc{whoeurope2026hfamdb,
+  author       = {{WHO Regional Office for Europe}},
+  title        = {European mortality database ({MDB})},
+  year         = {2026},
+  howpublished = {Copenhagen: WHO Regional Office for Europe. Data set HFAMDB, read through the WHO/Europe data
+                  warehouse API on 8 December 2026, measures last updated on 23 October 2026; the warning on
+                  under-registration is in the metadata of the all-cause age-standardised death rate},
+  url          = {https://gateway.euro.who.int/en/datasets/european-mortality-database/},
+  urldate      = {2026-12-08},
+}
+
+@misc{un2024wpp,
+  author       = {{United Nations, Department of Economic and Social Affairs, Population Division}},
+  title        = {World Population Prospects 2024, Online Edition},
+  year         = {2024},
+  howpublished = {Medium variant; the files used are listed in data/wpp of the repository},
+  url          = {https://population.un.org/wpp/},
+}
+
+@report{un2024wppmethods,
+  author       = {{United Nations, Department of Economic and Social Affairs, Population Division}},
+  title        = {World Population Prospects 2024: Methodology of the United Nations population estimates and
+                  projections},
+  number       = {UN DESA/POP/2024/DC/NO.10},
+  institution  = {United Nations},
+  location     = {New York},
+  date         = {2024-07},
+  url          = {https://population.un.org/wpp/assets/Files/WPP2024_Methodology-Report_Final.pdf},
+  urldate      = {2026-12-21},
+}
+
+@misc{gbd2024results,
+  author       = {{Global Burden of Disease Collaborative Network}},
+  title        = {Global Burden of Disease Study 2023 ({GBD} 2023) Results},
+  publisher    = {{Institute for Health Metrics and Evaluation (IHME)}},
+  location     = {Seattle, United States},
+  year         = {2024},
+  howpublished = {Results tool; files downloaded on 8 December 2026},
+  url          = {https://vizhub.healthdata.org/gbd-results/},
+  urldate      = {2026-12-08},
+  note         = {The year follows docs/gbd-request.md and is still to be checked against the citation file in IHME's
+                  export (paper/SUBMISSION.md)},
+}
+
+@misc{gbd2025demographics,
+  author       = {{Global Burden of Disease Collaborative Network} and {Institute for Health Metrics and Evaluation (IHME)}},
+  title        = {Global Burden of Disease Study 2023 ({GBD} 2023) Demographics 1950-2023},
+  publisher    = {{Institute for Health Metrics and Evaluation (IHME)}},
+  location     = {Seattle, United States of America},
+  year         = {2025},
+  howpublished = {Theoretical minimum risk life table, downloaded on 8 December 2026. The record's DOI,
+                  10.6069/6HTR-RB51, led to a page that was not found on 21 December 2026, so the address of the record
+                  is given},
+  url          = {https://ghdx.healthdata.org/record/ihme-data/gbd-2023-demographics-1950-2023},
+  urldate      = {2026-12-21},
+}
+
+@report{eurostat2013revision,
+  author       = {{Eurostat}},
+  title        = {Revision of the {European} Standard Population: report of {Eurostat}'s task force},
+  type         = {Methodologies and Working papers},
+  number       = {KS-RA-13-028-EN-N},
+  institution  = {Publications Office of the European Union},
+  year         = {2013},
+  isbn         = {978-92-79-31094-2},
+  doi          = {10.2785/11470},
+  note         = {2013 edition},
+}
+
+@book{oecd2018kazakhstan,
+  author       = {{OECD}},
+  title        = {{OECD} Reviews of Health Systems: {Kazakhstan} 2018},
+  publisher    = {OECD Publishing},
+  location     = {Paris},
+  year         = {2018},
+  isbn         = {9789264289062},
+  doi          = {10.1787/9789264289062-en},
+}
+
+@article{aimyshev2025mortality,
+  author       = {Aimyshev, Temirgali and Zhakhina, Gulnur and Yerdessov, Sauran and Akhmedullin, Ruslan and
+                  Galiyeva, Dinara and Yergaliyev, Kuanysh and Sarria-Santamera, Antonio and Semenova, Yuliya and
+                  Gaipov, Abduzhappar},
+  title        = {Mortality trends in {Kazakhstan}: insights from a million of deaths from 2014 to 2022},
+  journal      = {BMC Public Health},
+  year         = {2025},
+  volume       = {25},
+  number       = {1},
+  pages        = {2312},
+  doi          = {10.1186/s12889-025-23346-3},
+}
+
+@article{akhmedullin2026trends,
+  author       = {Akhmedullin, Ruslan and Zhakhina, Gulnur and Aimyshev, Temirgali and Yerdessov, Sauran and
+                  Khissamutdinov, Nail and Laiskanov, Islambek and Galiyeva, Dinara and Bekbossynova, Makhabbat and
+                  Salustri, Alessandro and Semenova, Yuliya and Dossov, Mukhit and Gaipov, Abduzhappar},
+  title        = {Trends in cardiovascular disease mortality in {Kazakhstan} and the impact of the {COVID}-19
+                  pandemic: a national health data analysis},
+  journal      = {BMC Public Health},
+  year         = {2026},
+  volume       = {26},
+  number       = {1},
+  pages        = {3637},
+  doi          = {10.1186/s12889-026-29248-2},
+}
+
+@online{kazstat2025natural,
+  author       = {{Bureau of National Statistics of the Agency for Strategic Planning and Reforms of the Republic of Kazakhstan}},
+  title        = {The natural movement of the population of the {Republic of Kazakhstan} (2024)},
+  date         = {2025-03-12},
+  url          = {https://stat.gov.kz/en/industries/social-statistics/demography/publications/328609/},
+  urldate      = {2026-12-09},
+}
+
+@online{kyrgyzstatsdg321,
+  author       = {{National Statistical Committee of the Kyrgyz Republic}},
+  title        = {Indicator 3.2.1: Under-5 mortality rate},
+  url          = {https://sustainabledevelopment-kyrgyzstan.github.io/en/3-2-1},
+  urldate      = {2026-12-09},
+  note         = {Sustainable Development Goals reporting platform},
+}
+
+@online{whoemergencycodes,
+  author       = {{World Health Organization}},
+  title        = {Emergency use {ICD} codes for {COVID}-19 disease outbreak},
+  url          = {https://www.who.int/standards/classifications/classification-of-diseases/emergency-use-icd-codes-for-covid-19-disease-outbreak},
+  urldate      = {2026-12-09},
+}
+
+@report{who2020covidguidelines,
+  author       = {{World Health Organization}},
+  title        = {International guidelines for certification and classification (coding) of {COVID}-19 as cause of
+                  death},
+  institution  = {World Health Organization},
+  location     = {Geneva},
+  date         = {2020-04-20},
+  url          = {https://cdn.who.int/media/docs/default-source/classification/icd/covid-19/guidelines-cause-of-death-covid-19-20200420-en.pdf},
+  urldate      = {2026-12-21},
+}
+
+@online{who2019icd10,
+  author       = {{World Health Organization}},
+  title        = {International Statistical Classification of Diseases and Related Health Problems 10th Revision,
+                  Version for 2019 ({COVID}-expanded)},
+  year         = {2019},
+  url          = {https://icd.who.int/browse10/2019/en},
+  urldate      = {2026-12-21},
+}
+
+@misc{iskakov2026whoeuropemcp,
+  author       = {Iskakov, Damir},
+  title        = {{who-europe-mcp}: {MCP} server for the {WHO/Europe} Data Warehouse and the {WHO} Mortality
+                  Database, with a years-of-life-lost calculator},
+  year         = {2026},
+  howpublished = {Software, MIT licence, built with Claude Code; the analysis pinned commits ec5949b and 27571d0},
+  url          = {https://github.com/IskakovDamir/who-europe-mcp},
+}
+
+@misc{iskakov2026centralasiayll,
+  author       = {Iskakov, Damir},
+  title        = {{central-asia-yll}},
+  year         = {2026},
+  howpublished = {Analysis plan, code, derived tables, figures and write-up; the tag of the version described here
+                  is given in the statement on data availability},
+  url          = {https://github.com/IskakovDamir/central-asia-yll},
+}
+
+% ---------------------------------------------------------------------------------------------------------------
+% Context: quality of cause-of-death data and civil registration
+% ---------------------------------------------------------------------------------------------------------------
+
+@article{mathers2005counting,
+  author       = {Mathers, Colin D and Ma Fat, Doris and Inoue, Mie and Rao, Chalapati and Lopez, Alan D},
+  title        = {Counting the dead and what they died from: an assessment of the global status of cause of death
+                  data},
+  journal      = {Bulletin of the World Health Organization},
+  year         = {2005},
+  volume       = {83},
+  number       = {3},
+  pages        = {171-177},
+  pmid         = {15798840},
+  url          = {https://pmc.ncbi.nlm.nih.gov/articles/PMC2624200/},
+}
+
+@article{mikkelsen2015global,
+  author       = {Mikkelsen, Lene and Phillips, David E and AbouZahr, Carla and Setel, Philip W and
+                  de Savigny, Don and Lozano, Rafael and Lopez, Alan D},
+  title        = {A global assessment of civil registration and vital statistics systems: monitoring data quality
+                  and progress},
+  journal      = {The Lancet},
+  year         = {2015},
+  volume       = {386},
+  number       = {10001},
+  pages        = {1395-1406},
+  doi          = {10.1016/S0140-6736(15)60171-4},
+}
+
+@article{phillips2014composite,
+  author       = {Phillips, David E and Lozano, Rafael and Naghavi, Mohsen and Atkinson, Charles and
+                  Gonzalez-Medina, Diego and Mikkelsen, Lene and Murray, Christopher JL and Lopez, Alan D},
+  title        = {A composite metric for assessing data on mortality and causes of death: the vital statistics
+                  performance index},
+  journal      = {Population Health Metrics},
+  year         = {2014},
+  volume       = {12},
+  number       = {1},
+  pages        = {14},
+  doi          = {10.1186/1478-7954-12-14},
+}
+
+@article{adair2018estimating,
+  author       = {Adair, Tim and Lopez, Alan D.},
+  title        = {Estimating the completeness of death registration: An empirical method},
+  journal      = {PLOS ONE},
+  year         = {2018},
+  volume       = {13},
+  number       = {5},
+  pages        = {e0197047},
+  doi          = {10.1371/journal.pone.0197047},
+}
+
+@article{naghavi2010algorithms,
+  author       = {Naghavi, Mohsen and Makela, Susanna and Foreman, Kyle and O'Brien, Janaki and Pourmalek, Farshad
+                  and Lozano, Rafael},
+  title        = {Algorithms for enhancing public health utility of national causes-of-death data},
+  journal      = {Population Health Metrics},
+  year         = {2010},
+  volume       = {8},
+  number       = {1},
+  pages        = {9},
+  doi          = {10.1186/1478-7954-8-9},
+}
+
+@article{anderson2001comparability,
+  author       = {Anderson, Robert N. and Mini{\~n}o, Arialdi M. and Hoyert, Donna L. and Rosenberg, Harry M.},
+  title        = {Comparability of cause of death between {ICD}-9 and {ICD}-10: preliminary estimates},
+  journal      = {National Vital Statistics Reports},
+  year         = {2001},
+  volume       = {49},
+  number       = {2},
+  pages        = {1-32},
+  pmid         = {11381674},
+  url          = {https://www.cdc.gov/nchs/data/nvsr/nvsr49/nvsr49_02.pdf},
+}
+
+@article{danilova2016identifying,
+  author       = {Danilova, Inna and Shkolnikov, Vladimir M. and Jdanov, Dmitri A. and Mesl{\'e}, France and
+                  Vallin, Jacques},
+  title        = {Identifying potential differences in cause-of-death coding practices across {Russian} regions},
+  journal      = {Population Health Metrics},
+  year         = {2016},
+  volume       = {14},
+  number       = {1},
+  pages        = {8},
+  doi          = {10.1186/s12963-016-0078-0},
+}
+
+% ---------------------------------------------------------------------------------------------------------------
+% Context: mortality and its registration in Central Asia and the former Soviet Union
+% ---------------------------------------------------------------------------------------------------------------
+
+@article{guillot2011understanding,
+  author       = {Guillot, Michel and Gavrilova, Natalia and Pudrovska, Tetyana},
+  title        = {Understanding the ``{Russian} Mortality Paradox'' in {Central Asia}: Evidence from {Kyrgyzstan}},
+  journal      = {Demography},
+  year         = {2011},
+  volume       = {48},
+  number       = {3},
+  pages        = {1081-1104},
+  doi          = {10.1007/s13524-011-0036-1},
+}
+
+@article{guillot2013infant,
+  author       = {Guillot, Michel and Lim, So-jung and Torgasheva, Liudmila and Denisenko, Mikhail},
+  title        = {Infant mortality in {Kyrgyzstan} before and after the break-up of the {Soviet Union}},
+  journal      = {Population Studies},
+  year         = {2013},
+  volume       = {67},
+  number       = {3},
+  pages        = {335-352},
+  doi          = {10.1080/00324728.2013.835859},
+}
+
+@article{guillot2013divergent,
+  author       = {Guillot, Michel and Gavrilova, Natalia and Torgasheva, Liudmila and Denisenko, Mikhail},
+  title        = {Divergent paths for adult mortality in {Russia} and {Central Asia}: evidence from {Kyrgyzstan}},
+  journal      = {PLoS ONE},
+  year         = {2013},
+  volume       = {8},
+  number       = {10},
+  pages        = {e75314},
+  doi          = {10.1371/journal.pone.0075314},
+}
+
+@article{anderson1986infant,
+  author       = {Anderson, Barbara A. and Silver, Brian D.},
+  title        = {Infant mortality in the {Soviet Union}: regional differences and measurement issues},
+  journal      = {Population and Development Review},
+  year         = {1986},
+  volume       = {12},
+  number       = {4},
+  pages        = {705},
+  doi          = {10.2307/1973432},
+}
+
+@article{velkoff1995trends,
+  author       = {Velkoff, Victoria A. and Miller, Jane E.},
+  title        = {Trends and differentials in infant mortality in the {Soviet Union}, 1970-90: how much is due to
+                  misreporting?},
+  journal      = {Population Studies},
+  year         = {1995},
+  volume       = {49},
+  number       = {2},
+  pages        = {241-258},
+  doi          = {10.1080/0032472031000148496},
+}
+
+@article{becker2005mortality,
+  author       = {Becker, Charles M. and Urzhumova, Dina S.},
+  title        = {Mortality recovery and stabilization in {Kazakhstan}, 1995-2001},
+  journal      = {Economics and Human Biology},
+  year         = {2005},
+  volume       = {3},
+  number       = {1},
+  pages        = {97-122},
+  doi          = {10.1016/j.ehb.2004.12.003},
+}
+
+@article{obrien2021consequences,
+  author       = {O'Brien, Michelle L.},
+  title        = {The consequences of the {Tajikistani} civil war for abortion and miscarriage},
+  journal      = {Population Research and Policy Review},
+  year         = {2021},
+  volume       = {40},
+  number       = {5},
+  pages        = {1061-1084},
+  doi          = {10.1007/s11113-020-09624-5},
+}
+
+@article{aleshina2005how,
+  author       = {Aleshina, Nadezhda and Redmond, Gerry},
+  title        = {How high is infant mortality in central and eastern {Europe} and the commonwealth of independent
+                  states?},
+  journal      = {Population Studies},
+  year         = {2005},
+  volume       = {59},
+  number       = {1},
+  pages        = {39-54},
+  doi          = {10.1080/0032472052000332692},
+}
+
+% ---------------------------------------------------------------------------------------------------------------
+% Context: years of life lost, burden of disease and reporting
+% ---------------------------------------------------------------------------------------------------------------
+
+@article{murray1994quantifying,
+  author       = {Murray, C. J.},
+  title        = {Quantifying the burden of disease: the technical basis for disability-adjusted life years},
+  journal      = {Bulletin of the World Health Organization},
+  year         = {1994},
+  volume       = {72},
+  number       = {3},
+  pages        = {429-445},
+  pmid         = {8062401},
+  url          = {https://pmc.ncbi.nlm.nih.gov/articles/PMC2486718/},
+}
+
+@article{martinez2019reflection,
+  author       = {Martinez, Ramon and Soliz, Patricia and Caixeta, Roberta and Ordunez, Pedro},
+  title        = {Reflection on modern methods: years of life lost due to premature mortality - a versatile and
+                  comprehensive measure for monitoring non-communicable disease mortality},
+  journal      = {International Journal of Epidemiology},
+  year         = {2019},
+  volume       = {48},
+  number       = {4},
+  pages        = {1367-1376},
+  doi          = {10.1093/ije/dyy254},
+}
+
+@article{gbd2025causes,
+  author       = {{GBD 2023 Causes of Death Collaborators}},
+  title        = {Global burden of 292 causes of death in 204 countries and territories and 660 subnational
+                  locations, 1990-2023: a systematic analysis for the {Global Burden of Disease Study} 2023},
+  journal      = {The Lancet},
+  year         = {2025},
+  volume       = {406},
+  number       = {10513},
+  pages        = {1811-1872},
+  doi          = {10.1016/S0140-6736(25)01917-8},
+}
+
+@article{msemburi2023who,
+  author       = {Msemburi, William and Karlinsky, Ariel and Knutson, Victoria and Aleshin-Guendel, Serge and
+                  Chatterji, Somnath and Wakefield, Jon},
+  title        = {The {WHO} estimates of excess mortality associated with the {COVID}-19 pandemic},
+  journal      = {Nature},
+  year         = {2023},
+  volume       = {613},
+  number       = {7942},
+  pages        = {130-137},
+  doi          = {10.1038/s41586-022-05522-2},
+}
+
+@article{karlinsky2021tracking,
+  author       = {Karlinsky, Ariel and Kobak, Dmitry},
+  title        = {Tracking excess mortality across countries during the {COVID}-19 pandemic with the {World Mortality
+                  Dataset}},
+  journal      = {eLife},
+  year         = {2021},
+  volume       = {10},
+  pages        = {e69336},
+  doi          = {10.7554/eLife.69336},
+}
+
+@article{karlinsky2024international,
+  author       = {Karlinsky, Ariel},
+  title        = {International completeness of death registration},
+  journal      = {Demographic Research},
+  year         = {2024},
+  volume       = {50},
+  pages        = {1151-1170},
+  doi          = {10.4054/DemRes.2024.50.38},
+}
+
+@article{stevens2016gather,
+  author       = {Stevens, Gretchen A and Alkema, Leontine and Black, Robert E and Boerma, J Ties and
+                  Collins, Gary S and Ezzati, Majid and Grove, John T and Hogan, Daniel R and Hogan, Margaret C and
+                  Horton, Richard and Lawn, Joy E and Maru{\v{s}}i{\'c}, Ana and Mathers, Colin D and
+                  Murray, Christopher J L and Rudan, Igor and Salomon, Joshua A and Simpson, Paul J and
+                  Vos, Theo and Welch, Vivian},
+  title        = {Guidelines for Accurate and Transparent Health Estimates Reporting: the {GATHER} statement},
+  journal      = {The Lancet},
+  year         = {2016},
+  volume       = {388},
+  number       = {10062},
+  pages        = {e19-e23},
+  doi          = {10.1016/S0140-6736(16)30388-9},
+}
