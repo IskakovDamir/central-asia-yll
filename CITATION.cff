@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this analysis, please cite it using the metadata from this file. The MIT licence covers the code. The derived tables and figures are computed from WHO, UN and IHME data and fall under the terms of those sources, as the Licence section of README.md describes. The UN World Population Prospects 2024 subset in data/wpp is under CC BY 3.0 IGO, and any use of the GBD-derived tables or figures must carry the line \"Source: Institute for Health Metrics and Evaluation. Used with permission. All rights reserved.\""
+type: software
+title: "central-asia-yll"
+abstract: "An analysis of years of life lost by cause of death in Kazakhstan, Kyrgyzstan, Tajikistan, Turkmenistan and Uzbekistan, computed with who-europe-mcp from registered deaths in the WHO Mortality Database. The repository holds the analysis plan, which was committed before the first stored answer was retrieved and has dated amendments, together with the code, the derived tables, the figures and a write-up whose results a script fills in from those tables."
+authors:
+  - given-names: Damir
+    family-names: Iskakov
+repository-code: "https://github.com/IskakovDamir/central-asia-yll"
+license: MIT
+keywords:
+  - years of life lost
+  - mortality
+  - cause of death
+  - Central Asia
+  - Kazakhstan
+  - WHO Mortality Database
