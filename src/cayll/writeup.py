@@ -1404,9 +1404,9 @@ paper_claim("{{kaz_latest_share_circulatory}} of YLL in Kazakhstan to {{uzb_late
             lambda: all(first(c, "latest") == "circulatory" for c in C)
             and extremes(YC, "share_of_yll", window="latest", sex="ALL", rank="1") == ("KAZ", "UZB"),
             f"{YC}: rank 1, latest, sex=ALL; circulatory in every country, lowest share KAZ, highest UZB")  # fmt: skip
-paper_claim("Five of the ten amendments are dated before the results they concern",
-            lambda: len(plan_amendments()) == 10 and sum(", before " in h for h in plan_amendments()) == 5,
-            "ANALYSIS_PLAN.md: headings of the amendments; ten in all, five dated before the results they concern")  # fmt: skip
+paper_claim("Six of the eleven amendments are dated before the results they concern",
+            lambda: len(plan_amendments()) == 11 and sum(", before " in h for h in plan_amendments()) == 6,
+            "ANALYSIS_PLAN.md: headings of the amendments; eleven in all, six dated before the results they concern")  # fmt: skip
 paper_claim("and every window of the analysis meets this rule",
             lambda: all(r["enough_years"] == "True" for r in table(Q)), f"{Q}: column enough_years")  # fmt: skip
 ILL_DEFINED_CAVEAT = ("TJK", "TKM")  # the latest windows with ill-defined causes at 10% of deaths or more

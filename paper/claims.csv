@@ -79,7 +79,7 @@ while the number of deaths at ages 75 and over stays level,"posthoc_kazakhstan_b
 is third of the four countries as registered and second after the division,"posthoc_between_sensitivity.csv: same_years, all_causes, KGZ; columns rank, adjusted_rank (the test of the write-up's claim 'is third of the four as registered and second after the division')",True
 Completeness in the latest windows ranged from,"quality_by_window.csv: latest, sex=ALL; the lowest completeness is TJK's and the highest KAZ's",True
 {{kaz_latest_share_circulatory}} of YLL in Kazakhstan to {{uzb_latest_share_circulatory}} in Uzbekistan,"posthoc_shares_circulatory_combined.csv: rank 1, latest, sex=ALL; circulatory in every country, lowest share KAZ, highest UZB",True
-Five of the ten amendments are dated before the results they concern,"ANALYSIS_PLAN.md: headings of the amendments; ten in all, five dated before the results they concern",True
+Six of the eleven amendments are dated before the results they concern,"ANALYSIS_PLAN.md: headings of the amendments; eleven in all, six dated before the results they concern",True
 and every window of the analysis meets this rule,quality_by_window.csv: column enough_years,True
 cause shares of Tajikistan and Turkmenistan include many ill-defined causes,"quality_by_window.csv: latest, sex=ALL; the windows with ill_defined_share of 0.10 or more are TJK's and TKM's",True
 many ill-defined causes in two,"quality_by_window.csv: latest, sex=ALL; the windows with ill_defined_share of 0.10 or more are TJK's and TKM's",True
