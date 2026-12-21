@@ -504,8 +504,6 @@ ill_defined_spread,rank within country,TKM,latest,ALL,all_other,11,9
 ill_defined_spread,rank within country,UZB,latest,MALE,other_endocrine,17,16
 ill_defined_spread,rank within country,UZB,latest,MALE,ill_defined,15,
 ill_defined_spread,rank within country,UZB,latest,MALE,homicide,16,15
-ill_defined_spread,rank within country,UZB,latest,MALE,other_external,7,8
-ill_defined_spread,rank within country,UZB,latest,MALE,all_other,8,7
 ill_defined_spread,rank within country,UZB,latest,FEMALE,other_endocrine,18,17
 ill_defined_spread,rank within country,UZB,latest,FEMALE,maternal,16,15
 ill_defined_spread,rank within country,UZB,latest,FEMALE,ill_defined,15,

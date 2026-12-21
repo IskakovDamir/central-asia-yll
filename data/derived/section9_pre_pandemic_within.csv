@@ -17,8 +17,8 @@ KAZ,MALE,suicide,1991-1995,2015-2019,2148.05,1280.82,-867.23,0.596,True,0.0488,0
 KAZ,MALE,homicide,1991-1995,2015-2019,1503.43,427.30,-1076.13,0.284,True,0.0364,0.0152,-0.0212,11,16,high,high,acceptable,acceptable,False
 KAZ,MALE,other_external,1991-1995,2015-2019,5637.06,3124.32,-2512.74,0.554,True,0.1347,0.1098,-0.0249,2,1,high,high,acceptable,acceptable,False
 KAZ,MALE,covid,1991-1995,2015-2019,0.00,0.00,0.00,,True,0.0000,0.0000,+0.0000,,,high,high,acceptable,acceptable,False
-KAZ,MALE,all_other,1991-1995,2015-2019,1691.87,4708.62,3016.75,2.783,True,0.0354,0.1041,+0.0687,12,4,high,high,acceptable,acceptable,True
-KAZ,MALE,all_causes,1991-1995,2015-2019,57379.71,36486.18,-20893.53,0.636,True,1.0000,1.0000,+0.0000,,,high,high,acceptable,acceptable,False
+KAZ,MALE,all_other,1991-1995,2015-2019,1691.87,4708.55,3016.68,2.783,True,0.0354,0.1041,+0.0687,12,4,high,high,acceptable,acceptable,True
+KAZ,MALE,all_causes,1991-1995,2015-2019,57379.71,36486.10,-20893.61,0.636,True,1.0000,1.0000,+0.0000,,,high,high,acceptable,acceptable,False
 KAZ,FEMALE,infectious,1991-1995,2015-2019,1020.67,258.42,-762.25,0.253,True,0.0482,0.0173,-0.0309,7,14,moderate,high,acceptable,acceptable,False
 KAZ,FEMALE,neoplasms,1991-1995,2015-2019,4550.62,2700.45,-1850.17,0.593,True,0.1468,0.1528,+0.0060,2,2,moderate,high,acceptable,acceptable,False
 KAZ,FEMALE,diabetes,1991-1995,2015-2019,442.38,719.64,277.26,1.627,True,0.0144,0.0397,+0.0253,15,11,moderate,high,acceptable,acceptable,True
@@ -37,8 +37,8 @@ KAZ,FEMALE,suicide,1991-1995,2015-2019,444.92,255.53,-189.39,0.574,True,0.0177,0
 KAZ,FEMALE,homicide,1991-1995,2015-2019,338.86,94.59,-244.27,0.279,True,0.0135,0.0059,-0.0076,16,16,moderate,high,acceptable,acceptable,False
 KAZ,FEMALE,other_external,1991-1995,2015-2019,1586.01,757.62,-828.39,0.478,True,0.0680,0.0485,-0.0195,6,8,moderate,high,acceptable,acceptable,False
 KAZ,FEMALE,covid,1991-1995,2015-2019,0.00,0.00,0.00,,True,0.0000,0.0000,+0.0000,,,moderate,high,acceptable,acceptable,False
-KAZ,FEMALE,all_other,1991-1995,2015-2019,1138.98,2968.73,1829.75,2.606,True,0.0451,0.1715,+0.1264,9,1,moderate,high,acceptable,acceptable,True
-KAZ,FEMALE,all_causes,1991-1995,2015-2019,27721.21,16977.43,-10743.78,0.612,True,1.0000,1.0000,+0.0000,,,moderate,high,acceptable,acceptable,False
+KAZ,FEMALE,all_other,1991-1995,2015-2019,1138.98,2968.67,1829.69,2.606,True,0.0451,0.1715,+0.1264,9,1,moderate,high,acceptable,acceptable,True
+KAZ,FEMALE,all_causes,1991-1995,2015-2019,27721.21,16977.37,-10743.84,0.612,True,1.0000,1.0000,+0.0000,,,moderate,high,acceptable,acceptable,False
 KAZ,ALL,infectious,1991-1995,2015-2019,1717.25,391.04,-1326.21,0.228,True,0.0563,0.0189,-0.0374,7,15,high,high,acceptable,acceptable,False
 KAZ,ALL,neoplasms,1991-1995,2015-2019,6440.48,3311.30,-3129.18,0.514,True,0.1355,0.1251,-0.0104,2,2,high,high,acceptable,acceptable,False
 KAZ,ALL,diabetes,1991-1995,2015-2019,409.92,738.11,328.19,1.801,True,0.0088,0.0256,+0.0168,16,13,high,high,acceptable,acceptable,True
@@ -57,8 +57,8 @@ KAZ,ALL,suicide,1991-1995,2015-2019,1248.69,740.42,-508.27,0.593,True,0.0368,0.0
 KAZ,ALL,homicide,1991-1995,2015-2019,901.13,252.90,-648.23,0.281,True,0.0276,0.0116,-0.0160,13,16,high,high,acceptable,acceptable,False
 KAZ,ALL,other_external,1991-1995,2015-2019,3512.33,1868.28,-1644.05,0.532,True,0.1090,0.0862,-0.0228,4,5,high,high,acceptable,acceptable,False
 KAZ,ALL,covid,1991-1995,2015-2019,0.00,0.00,0.00,,True,0.0000,0.0000,+0.0000,,,high,high,acceptable,acceptable,False
-KAZ,ALL,all_other,1991-1995,2015-2019,1368.59,3640.99,2272.40,2.660,True,0.0391,0.1300,+0.0909,10,1,high,high,acceptable,acceptable,True
-KAZ,ALL,all_causes,1991-1995,2015-2019,40526.77,25289.68,-15237.09,0.624,True,1.0000,1.0000,+0.0000,,,high,high,acceptable,acceptable,False
+KAZ,ALL,all_other,1991-1995,2015-2019,1368.59,3640.93,2272.34,2.660,True,0.0391,0.1300,+0.0909,10,1,high,high,acceptable,acceptable,True
+KAZ,ALL,all_causes,1991-1995,2015-2019,40526.77,25289.61,-15237.16,0.624,True,1.0000,1.0000,+0.0000,,,high,high,acceptable,acceptable,False
 KGZ,MALE,infectious,1991-1995,2015-2019,2347.21,929.56,-1417.65,0.396,False,0.0747,0.0368,-0.0379,6,12,moderate,low,acceptable,acceptable,False
 KGZ,MALE,neoplasms,1991-1995,2015-2019,5517.68,3323.08,-2194.60,0.602,False,0.0754,0.0937,+0.0183,5,3,moderate,low,acceptable,acceptable,False
 KGZ,MALE,diabetes,1991-1995,2015-2019,369.88,302.53,-67.35,0.818,False,0.0052,0.0087,+0.0035,16,16,moderate,low,acceptable,acceptable,False
@@ -77,8 +77,8 @@ KGZ,MALE,suicide,1991-1995,2015-2019,1329.04,594.72,-734.32,0.447,False,0.0283,0
 KGZ,MALE,homicide,1991-1995,2015-2019,1255.22,232.42,-1022.80,0.185,False,0.0269,0.0090,-0.0179,14,15,moderate,low,acceptable,acceptable,False
 KGZ,MALE,other_external,1991-1995,2015-2019,4817.46,2006.41,-2811.05,0.416,False,0.1181,0.0803,-0.0378,2,5,moderate,low,acceptable,acceptable,False
 KGZ,MALE,covid,1991-1995,2015-2019,0.00,0.00,0.00,,False,0.0000,0.0000,+0.0000,,,moderate,low,acceptable,acceptable,False
-KGZ,MALE,all_other,1991-1995,2015-2019,1949.11,1115.15,-833.96,0.572,False,0.0445,0.0446,+0.0001,8,11,moderate,low,acceptable,acceptable,False
-KGZ,MALE,all_causes,1991-1995,2015-2019,53119.14,30492.67,-22626.47,0.574,False,1.0000,1.0000,+0.0000,,,moderate,low,acceptable,acceptable,False
+KGZ,MALE,all_other,1991-1995,2015-2019,1949.11,1115.06,-834.05,0.572,False,0.0445,0.0446,+0.0001,8,11,moderate,low,acceptable,acceptable,False
+KGZ,MALE,all_causes,1991-1995,2015-2019,53119.14,30492.58,-22626.56,0.574,False,1.0000,1.0000,+0.0000,,,moderate,low,acceptable,acceptable,False
 KGZ,FEMALE,infectious,1991-1995,2015-2019,1218.50,475.28,-743.22,0.390,True,0.0704,0.0327,-0.0377,5,10,moderate,moderate,caveat,acceptable,False
 KGZ,FEMALE,neoplasms,1991-1995,2015-2019,3064.85,2779.20,-285.65,0.907,True,0.0847,0.1356,+0.0509,4,3,moderate,moderate,caveat,acceptable,False
 KGZ,FEMALE,diabetes,1991-1995,2015-2019,336.97,336.50,-0.47,0.999,True,0.0091,0.0155,+0.0064,16,14,moderate,moderate,caveat,acceptable,False
@@ -97,8 +97,8 @@ KGZ,FEMALE,suicide,1991-1995,2015-2019,280.38,148.18,-132.20,0.528,True,0.0103,0
 KGZ,FEMALE,homicide,1991-1995,2015-2019,286.81,67.53,-219.28,0.235,True,0.0097,0.0042,-0.0055,15,17,moderate,moderate,caveat,acceptable,False
 KGZ,FEMALE,other_external,1991-1995,2015-2019,1421.93,534.73,-887.20,0.376,True,0.0652,0.0374,-0.0278,6,9,moderate,moderate,caveat,acceptable,False
 KGZ,FEMALE,covid,1991-1995,2015-2019,0.00,0.00,0.00,,True,0.0000,0.0000,+0.0000,,,moderate,moderate,caveat,acceptable,False
-KGZ,FEMALE,all_other,1991-1995,2015-2019,1275.58,715.55,-560.03,0.561,True,0.0514,0.0461,-0.0053,8,7,moderate,moderate,caveat,acceptable,False
-KGZ,FEMALE,all_causes,1991-1995,2015-2019,27693.77,18569.17,-9124.60,0.671,True,1.0000,1.0000,+0.0000,,,moderate,moderate,caveat,acceptable,False
+KGZ,FEMALE,all_other,1991-1995,2015-2019,1275.58,715.48,-560.10,0.561,True,0.0514,0.0461,-0.0053,8,7,moderate,moderate,caveat,acceptable,False
+KGZ,FEMALE,all_causes,1991-1995,2015-2019,27693.77,18569.10,-9124.67,0.671,True,1.0000,1.0000,+0.0000,,,moderate,moderate,caveat,acceptable,False
 KGZ,ALL,infectious,1991-1995,2015-2019,1743.26,697.94,-1045.32,0.400,False,0.0730,0.0352,-0.0378,6,12,moderate,low,acceptable,acceptable,False
 KGZ,ALL,neoplasms,1991-1995,2015-2019,4057.73,3029.27,-1028.46,0.747,False,0.0792,0.1100,+0.0308,5,3,moderate,low,acceptable,acceptable,False
 KGZ,ALL,diabetes,1991-1995,2015-2019,353.12,321.67,-31.45,0.911,False,0.0068,0.0114,+0.0046,16,15,moderate,low,acceptable,acceptable,False
@@ -117,8 +117,8 @@ KGZ,ALL,suicide,1991-1995,2015-2019,767.12,367.26,-399.86,0.479,False,0.0210,0.0
 KGZ,ALL,homicide,1991-1995,2015-2019,740.36,148.58,-591.78,0.201,False,0.0200,0.0071,-0.0129,14,16,moderate,low,acceptable,acceptable,False
 KGZ,ALL,other_external,1991-1995,2015-2019,3013.33,1256.89,-1756.44,0.417,False,0.0966,0.0635,-0.0331,4,6,moderate,low,acceptable,acceptable,False
 KGZ,ALL,covid,1991-1995,2015-2019,0.00,0.00,0.00,,False,0.0000,0.0000,+0.0000,,,moderate,low,acceptable,acceptable,False
-KGZ,ALL,all_other,1991-1995,2015-2019,1560.07,909.85,-650.22,0.583,False,0.0473,0.0452,-0.0021,8,9,moderate,low,acceptable,acceptable,False
-KGZ,ALL,all_causes,1991-1995,2015-2019,38425.98,24319.17,-14106.81,0.633,False,1.0000,1.0000,+0.0000,,,moderate,low,acceptable,acceptable,False
+KGZ,ALL,all_other,1991-1995,2015-2019,1560.07,909.77,-650.30,0.583,False,0.0473,0.0452,-0.0021,8,9,moderate,low,acceptable,acceptable,False
+KGZ,ALL,all_causes,1991-1995,2015-2019,38425.98,24319.09,-14106.89,0.633,False,1.0000,1.0000,+0.0000,,,moderate,low,acceptable,acceptable,False
 TJK,MALE,infectious,1991-1995,2016-2019,4612.97,482.22,-4130.75,0.105,False,0.2072,0.0257,-0.1815,2,13,low,low,acceptable,acceptable,False
 TJK,MALE,neoplasms,1991-1995,2016-2019,3624.97,2194.47,-1430.50,0.605,False,0.0378,0.0756,+0.0378,9,6,low,low,acceptable,acceptable,False
 TJK,MALE,diabetes,1991-1995,2016-2019,714.86,1336.02,621.16,1.869,False,0.0070,0.0367,+0.0297,15,12,low,low,acceptable,acceptable,False
@@ -257,8 +257,8 @@ UZB,MALE,suicide,1991-1995,2015-2019,643.88,537.43,-106.45,0.835,True,0.0165,0.0
 UZB,MALE,homicide,1991-1995,2015-2019,502.31,107.18,-395.13,0.213,True,0.0127,0.0056,-0.0071,15,16,moderate,moderate,acceptable,acceptable,False
 UZB,MALE,other_external,1991-1995,2015-2019,2238.88,1205.61,-1033.27,0.538,True,0.0801,0.0658,-0.0143,4,7,moderate,moderate,acceptable,acceptable,False
 UZB,MALE,covid,1991-1995,2015-2019,0.00,0.00,0.00,,True,0.0000,0.0000,+0.0000,,,moderate,moderate,acceptable,acceptable,False
-UZB,MALE,all_other,1991-1995,2015-2019,1849.05,1136.96,-712.09,0.615,True,0.0534,0.0542,+0.0008,7,9,moderate,moderate,acceptable,acceptable,False
-UZB,MALE,all_causes,1991-1995,2015-2019,44693.12,28314.41,-16378.71,0.634,True,1.0000,1.0000,+0.0000,,,moderate,moderate,acceptable,acceptable,False
+UZB,MALE,all_other,1991-1995,2015-2019,1849.05,1136.88,-712.17,0.615,True,0.0534,0.0542,+0.0008,7,9,moderate,moderate,acceptable,acceptable,False
+UZB,MALE,all_causes,1991-1995,2015-2019,44693.12,28314.33,-16378.79,0.634,True,1.0000,1.0000,+0.0000,,,moderate,moderate,acceptable,acceptable,False
 UZB,FEMALE,infectious,1991-1995,2015-2019,1731.61,325.96,-1405.65,0.188,True,0.0999,0.0233,-0.0766,3,12,high,moderate,acceptable,acceptable,False
 UZB,FEMALE,neoplasms,1991-1995,2015-2019,2733.44,2347.89,-385.55,0.859,True,0.0646,0.1280,+0.0634,6,3,high,moderate,acceptable,acceptable,False
 UZB,FEMALE,diabetes,1991-1995,2015-2019,513.69,856.61,342.92,1.668,True,0.0111,0.0400,+0.0289,13,9,high,moderate,acceptable,acceptable,False
@@ -277,8 +277,8 @@ UZB,FEMALE,suicide,1991-1995,2015-2019,189.39,293.04,103.65,1.547,True,0.0068,0.
 UZB,FEMALE,homicide,1991-1995,2015-2019,130.42,39.18,-91.24,0.300,True,0.0042,0.0029,-0.0013,16,17,high,moderate,acceptable,acceptable,False
 UZB,FEMALE,other_external,1991-1995,2015-2019,966.38,409.23,-557.15,0.423,True,0.0536,0.0332,-0.0204,8,10,high,moderate,acceptable,acceptable,False
 UZB,FEMALE,covid,1991-1995,2015-2019,0.00,0.00,0.00,,True,0.0000,0.0000,+0.0000,,,high,moderate,acceptable,acceptable,False
-UZB,FEMALE,all_other,1991-1995,2015-2019,1504.46,846.47,-657.99,0.563,True,0.0603,0.0587,-0.0016,7,8,high,moderate,acceptable,acceptable,False
-UZB,FEMALE,all_causes,1991-1995,2015-2019,31315.90,18055.60,-13260.30,0.577,True,1.0000,1.0000,+0.0000,,,high,moderate,acceptable,acceptable,False
+UZB,FEMALE,all_other,1991-1995,2015-2019,1504.46,846.40,-658.06,0.563,True,0.0603,0.0587,-0.0016,7,8,high,moderate,acceptable,acceptable,False
+UZB,FEMALE,all_causes,1991-1995,2015-2019,31315.90,18055.53,-13260.37,0.577,True,1.0000,1.0000,+0.0000,,,high,moderate,acceptable,acceptable,False
 UZB,ALL,infectious,1991-1995,2015-2019,2039.07,457.36,-1581.71,0.224,True,0.0994,0.0260,-0.0734,3,13,moderate,moderate,acceptable,acceptable,False
 UZB,ALL,neoplasms,1991-1995,2015-2019,3230.76,2377.00,-853.76,0.736,True,0.0613,0.1024,+0.0411,7,3,moderate,moderate,acceptable,acceptable,False
 UZB,ALL,diabetes,1991-1995,2015-2019,585.15,874.18,289.03,1.494,True,0.0101,0.0321,+0.0220,15,10,moderate,moderate,acceptable,acceptable,False
@@ -297,5 +297,5 @@ UZB,ALL,suicide,1991-1995,2015-2019,414.16,414.39,0.23,1.001,True,0.0123,0.0274,
 UZB,ALL,homicide,1991-1995,2015-2019,315.09,73.24,-241.85,0.232,True,0.0090,0.0045,-0.0045,16,16,moderate,moderate,acceptable,acceptable,False
 UZB,ALL,other_external,1991-1995,2015-2019,1597.03,806.23,-790.80,0.505,True,0.0686,0.0522,-0.0164,5,9,moderate,moderate,acceptable,acceptable,False
 UZB,ALL,covid,1991-1995,2015-2019,0.00,0.00,0.00,,True,0.0000,0.0000,+0.0000,,,moderate,moderate,acceptable,acceptable,False
-UZB,ALL,all_other,1991-1995,2015-2019,1657.39,982.75,-674.64,0.593,True,0.0564,0.0561,-0.0003,8,8,moderate,moderate,acceptable,acceptable,False
-UZB,ALL,all_causes,1991-1995,2015-2019,37476.85,22714.92,-14761.93,0.606,True,1.0000,1.0000,+0.0000,,,moderate,moderate,acceptable,acceptable,False
+UZB,ALL,all_other,1991-1995,2015-2019,1657.39,982.67,-674.72,0.593,True,0.0564,0.0561,-0.0003,8,8,moderate,moderate,acceptable,acceptable,False
+UZB,ALL,all_causes,1991-1995,2015-2019,37476.85,22714.84,-14762.01,0.606,True,1.0000,1.0000,+0.0000,,,moderate,moderate,acceptable,acceptable,False

@@ -242,8 +242,8 @@ Of the latest windows, three meet the completeness rule, and two post hoc checks
 | --- | --- | --- | --- | --- |
 | Latest windows, as registered | 25,471 | below the rule | 29,686 | 22,612 |
 | Latest windows, divided by completeness | 26,331 | below the rule | 35,198 | 26,756 |
-| Same years, 2011-2015, as registered | 30,122 | 29,001 | 29,686 | 24,048 |
-| Same years, 2011-2015, divided by completeness | 30,523 | 35,088 | 35,198 | 29,591 |
+| Same years, 2011-2015, as registered | 30,122 | 29,000 | 29,686 | 24,048 |
+| Same years, 2011-2015, divided by completeness | 30,523 | 35,087 | 35,198 | 29,591 |
 
 The four versions give three different orders of Kazakhstan, Turkmenistan and Uzbekistan, and Turkmenistan is first in three of the four. On the same years as registered Kazakhstan leads it by 1.5%, and in the latest windows after the division Uzbekistan passes Kazakhstan by 1.6%; these are the two reversals among Kazakhstan, Turkmenistan and Uzbekistan. On 2011-2015, Kyrgyzstan's rate is third of the four countries as registered and second after the division. No single ranking of the all-cause level is therefore given. Among Kazakhstan, Turkmenistan and Uzbekistan, Kazakhstan has the highest rate for transport injuries in all four versions (662 per 100,000 in Kazakhstan's latest window), while on 2011-2015 Kyrgyzstan's transport rate is slightly above Kazakhstan's as registered. Kazakhstan has the highest rate for suicide in every version, Kyrgyzstan included (472 per 100,000 in Kazakhstan's latest window); events of undetermined intent are counted with other external causes, so this order depends on how many injury deaths each country codes as undetermined, which this study did not measure. Kazakhstan has the lowest rate of ischaemic heart disease in every version (1,851 per 100,000 in Kazakhstan's latest window), a figure that its coding shifts are likely to lower, and Uzbekistan has the highest rate of other circulatory diseases in every version (5,989 per 100,000 in Uzbekistan's latest window), which fits the weight of other circulatory codes in its certificates.
 
@@ -405,15 +405,15 @@ Registered deaths come from the WHO Mortality Database of the World Health Organ
 | 2008 | 38,760 | 37,150 | no data | 32,496 | no data |
 | 2009 | 35,407 | 34,999 | no data | 30,548 | 24,855 |
 | 2010 | 35,224 | 33,940 | no data | 30,373 | 24,730 |
-| 2011 | 33,702 | 32,246 | no data | 29,742 | 24,668 |
+| 2011 | 33,702 | 32,245 | no data | 29,742 | 24,668 |
 | 2012 | 32,310 | 30,581 | no data | 29,229 | 24,371 |
 | 2013 | 29,891 | 28,538 | no data | 29,683 | 23,741 |
-| 2014 | 28,061 | 27,964 | no data | 30,072 | 23,864 |
+| 2014 | 28,060 | 27,964 | no data | 30,072 | 23,864 |
 | 2015 | 27,096 | 26,292 | no data | 29,628 | 23,637 |
-| 2016 | 26,079 | 24,600 | 24,018 | no data | 23,311 |
+| 2016 | 26,078 | 24,600 | 24,018 | no data | 23,310 |
 | 2017 | 24,748 | 23,976 | 21,925 | no data | 23,483 |
-| 2018 | 24,349 | 23,537 | 21,650 | no data | 22,004 |
-| 2019 | 24,375 | 23,312 | 21,469 | no data | 21,296 |
+| 2018 | 24,349 | 23,536 | 21,650 | no data | 22,004 |
+| 2019 | 24,374 | 23,312 | 21,469 | no data | 21,296 |
 | 2020 | 28,301 | 27,131 | 26,871 | no data | 24,451 |
 | 2021 | 31,129 | 26,213 | 24,093 | no data | 22,754 |
 | 2022 | 22,916 | 21,257 | 18,538 | no data | 22,993 |
