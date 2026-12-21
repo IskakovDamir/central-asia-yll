@@ -65,6 +65,7 @@ Every early window uses ICD-9 and every latest window ICD-10,,quality_by_window.
 Ischaemic heart diseases come first in the other four countries,,"list1_ranking.csv: sex=ALL, code 1067",True
 "Hypertensive diseases are second in Uzbekistan and fourth in Tajikistan and Turkmenistan, and ill-defined causes are second in Turkmenistan and third in Tajikistan",,"list1_ranking.csv: sex=ALL, codes 1066 and 1094",True
 is the largest category of other circulatory deaths in Uzbekistan in every ICD-10 year,,posthoc_uzbekistan_i11.csv: column largest_listed_category,True
+its share of the group was highest in 2013 and lowest in 2022,,"posthoc_uzbekistan_i11.csv: column i11_share (highest in 2013, lowest in 2022) and column year (last year 2024)",True
 highest in Kazakhstan,,results_by_sex.csv: column men_to_women_rate_ratio,True
 Circulatory disease leads for both sexes in every latest window except for women in Kazakhstan,,results_by_sex.csv: latest; column leading_group,True
 (Tajikistan's latest window),,gbd_comparison_spearman.csv: column spearman,True

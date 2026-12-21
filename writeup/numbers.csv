@@ -4,7 +4,7 @@ a11_max_call_change,0.03%,0.00025416020118784743,"amendment11_changes.csv: sourc
 a11_replaced,236,236,amendment11_changes.csv: source=manifest.csv; number of rows
 bench_agree,8,8.0,posthoc_benchmarks.csv: rows with benchmarks_agree
 bench_total,10,10.0,posthoc_benchmarks.csv: number of rows
-claims_tested,81,81.0,writeup/claims.csv: number of rows (statements tested)
+claims_tested,82,82.0,writeup/claims.csv: number of rows (statements tested)
 claims_tested_ru,23,23.0,writeup/claims.csv: rows with a phrase of the Russian summary
 early_years,1991-1995,'1991-1995',"quality_by_window.csv: iso3=KAZ, window=early, sex=ALL; column years"
 first_retrieved,07:39,'07:39',data/manifest.csv: earliest retrieved_at (UTC)
@@ -194,7 +194,7 @@ max_unspecified,0.2%,0.0022,"quality_by_window.csv: maximum over all windows, se
 max_unspecified_any_sex,0.3%,0.0032,quality_by_window.csv: maximum over all windows and sexes; column unspecified_age_share
 n_groups,19,19.0,yll_who_ghe_by_window.csv: number of distinct groups other than all_causes
 others_g_max,3.5%,0.0348,"posthoc_nervous_system.csv: maximum over KGZ, TJK, TKM and UZB, sex=ALL, leaving out UZB 2022; column nervous_g00_g99_share"
-paper_claims_tested,102,102.0,paper/claims.csv: number of rows (statements tested)
+paper_claims_tested,103,103.0,paper/claims.csv: number of rows (statements tested)
 rho_gbd_life_table_min,0.993,0.993,section9_rank_correlations.csv: minimum over sensitivity=gbd_life_table; column spearman
 rho_ill_defined_spread_min,0.642,0.642,section9_rank_correlations.csv: minimum over sensitivity=ill_defined_spread; column spearman
 rho_pre_pandemic_min,0.864,0.864,section9_rank_correlations.csv: minimum over sensitivity=pre_pandemic; column spearman
@@ -352,6 +352,7 @@ uzb_gbd_othercirc_latest,5.72,5.716,"gbd_comparison.csv: iso3=UZB, window=latest
 uzb_gbd_perinatal_latest,0.41,0.406,"gbd_comparison.csv: iso3=UZB, window=latest, group=perinatal; column ratio"
 uzb_i11_share_2013,58%,0.5813,posthoc_uzbekistan_i11.csv: year=2013; column i11_share
 uzb_i11_share_2022,32%,0.323,posthoc_uzbekistan_i11.csv: year=2022; column i11_share
+uzb_i11_share_2024,37%,0.3663,posthoc_uzbekistan_i11.csv: year=2024; column i11_share
 uzb_kaz_adjusted_gap,1.6%,0.016162085712679852,"relative difference of [posthoc_between_sensitivity.csv: variant=latest, iso3=UZB, group=all_causes; column adjusted_rate] and [posthoc_between_sensitivity.csv: variant=latest, iso3=KAZ, group=all_causes; column adjusted_rate]"
 uzb_latest_completeness,0.85,0.8451,"quality_by_window.csv: iso3=UZB, window=latest, sex=ALL; column completeness"
 uzb_latest_deaths,"917,487",917487.0,"quality_by_window.csv: iso3=UZB, window=latest, sex=ALL; column registered_deaths"

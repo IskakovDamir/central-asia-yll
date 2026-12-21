@@ -565,7 +565,7 @@ for c in ("KAZ", "UZB"):
         n0)  # fmt: skip
 for c, g in (("UZB", "cerebrovascular"), ("TKM", "congenital"), ("TJK", "congenital")):
     add(f"{c.lower()}_ratio_{g}", lambda c=c, g=g: one(W, "rate_ratio", iso3=c, sex="ALL", group=g), r2)
-for year in (2013, 2022):
+for year in (2013, 2022, 2024):  # the highest and the lowest share, and the last year
     add(f"uzb_i11_share_{year}", lambda y=year: one(I11, "i11_share", year=str(y)), lambda v: pct(v, 0))
 L1 = "list1_ranking.csv"
 for c, code, label in (("KAZ", "1061", "nervous"), ("KAZ", "1094", "illdef"), ("UZB", "1066", "hypertensive"),
@@ -1250,6 +1250,11 @@ claim("Hypertensive diseases are second in Uzbekistan and fourth in Tajikistan a
       "list1_ranking.csv: sex=ALL, codes 1066 and 1094")  # fmt: skip
 claim("is the largest category of other circulatory deaths in Uzbekistan in every ICD-10 year", "",
       lambda: all(r["largest_listed_category"] == "I11" for r in table(I11)), f"{I11}: column largest_listed_category")  # fmt: skip
+claim("its share of the group was highest in 2013 and lowest in 2022", "",
+      lambda: max(table(I11), key=lambda r: float(r["i11_share"]))["year"] == "2013"
+      and min(table(I11), key=lambda r: float(r["i11_share"]))["year"] == "2022"
+      and max(int(r["year"]) for r in table(I11)) == 2024,
+      f"{I11}: column i11_share (highest in 2013, lowest in 2022) and column year (last year 2024)")  # fmt: skip
 claim("highest in Kazakhstan", "",
       lambda: all(max(rows(SX, window=w, sex="MALE"), key=lambda r: float(r["men_to_women_rate_ratio"]))["iso3"]
                   == "KAZ" for w in ("early", "latest")), f"{SX}: column men_to_women_rate_ratio")  # fmt: skip
@@ -1388,6 +1393,7 @@ for en in (  # statements that the manuscript words exactly as the write-up does
     "Ischaemic heart diseases come first in the other four countries",
     "its latest rate is",
     "is the largest category of other circulatory deaths in Uzbekistan in every ICD-10 year",
+    "its share of the group was highest in 2013 and lowest in 2022",
     "across the ten country-windows",
     "highest in Kazakhstan",
     "Circulatory disease leads for both sexes in every latest window except for women in Kazakhstan",
