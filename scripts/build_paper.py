@@ -209,7 +209,7 @@ def build(final: bool = False) -> None:
     run([pandoc, name(MANUSCRIPT), f"--include-in-header={name(mode)}", *PANDOC_OPTIONS, *bibliography, *when,
          f"--output={name(tex)}"])  # fmt: skip
     epoch = int(datetime(BUILD_DATE.year, BUILD_DATE.month, BUILD_DATE.day, tzinfo=UTC).timestamp())
-    environment = {**os.environ, "SOURCE_DATE_EPOCH": str(epoch)}
+    environment = {**os.environ, "SOURCE_DATE_EPOCH": str(epoch), "TZ": "UTC"}  # the same PDF in every time zone
     run([tectonic(), "--keep-logs", "--chatter=minimal", "-Z", "search-path=.", f"--outdir={name(BUILD)}", name(tex)],
         env=environment)  # fmt: skip
     log = (BUILD / "manuscript.log").read_text(errors="replace")
