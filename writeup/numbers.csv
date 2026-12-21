@@ -1,8 +1,11 @@
 key,value,raw,source
+a11_calls,118,118,"amendment11_changes.csv: source=manifest.csv, version=who_ghe; number of rows"
+a11_max_call_change,0.03%,0.00025416020118784743,"amendment11_changes.csv: source=yll_who_ghe_by_year.csv, column=yll, group=all_other; largest relative change of 118 rows"
+a11_replaced,236,236,amendment11_changes.csv: source=manifest.csv; number of rows
 bench_agree,8,8.0,posthoc_benchmarks.csv: rows with benchmarks_agree
 bench_total,10,10.0,posthoc_benchmarks.csv: number of rows
-claims_tested,75,75.0,writeup/claims.csv: number of rows (statements tested)
-claims_tested_ru,20,20.0,writeup/claims.csv: rows with a phrase of the Russian summary
+claims_tested,78,78.0,writeup/claims.csv: number of rows (statements tested)
+claims_tested_ru,22,22.0,writeup/claims.csv: rows with a phrase of the Russian summary
 early_years,1991-1995,'1991-1995',"quality_by_window.csv: iso3=KAZ, window=early, sex=ALL; column years"
 first_retrieved,07:39,'07:39',data/manifest.csv: earliest retrieved_at (UTC)
 first_year,1991,'1991',quality_by_year.csv: first year with data
@@ -191,7 +194,7 @@ max_unspecified,0.2%,0.0022,"quality_by_window.csv: maximum over all windows, se
 max_unspecified_any_sex,0.3%,0.0032,quality_by_window.csv: maximum over all windows and sexes; column unspecified_age_share
 n_groups,19,19.0,yll_who_ghe_by_window.csv: number of distinct groups other than all_causes
 others_g_max,3.5%,0.0348,"posthoc_nervous_system.csv: maximum over KGZ, TJK, TKM and UZB, sex=ALL, leaving out UZB 2022; column nervous_g00_g99_share"
-paper_claims_tested,100,100.0,paper/claims.csv: number of rows (statements tested)
+paper_claims_tested,102,102.0,paper/claims.csv: number of rows (statements tested)
 rho_gbd_life_table_min,0.993,0.993,section9_rank_correlations.csv: minimum over sensitivity=gbd_life_table; column spearman
 rho_ill_defined_spread_min,0.642,0.642,section9_rank_correlations.csv: minimum over sensitivity=ill_defined_spread; column spearman
 rho_pre_pandemic_min,0.864,0.864,section9_rank_correlations.csv: minimum over sensitivity=pre_pandemic; column spearman
@@ -205,9 +208,9 @@ std_1976_gap,3.4%,0.034,standard_population_check.csv: standard=ESP 1976; column
 std_1976_largest,26%,0.26,standard_population_check.csv: standard=ESP 1976; column largest_absolute
 std_2013_gap,71.2%,0.712,standard_population_check.csv: standard=ESP 2013; column median_absolute
 std_country_years,130,130.0,standard_population_check.csv: standard=ESP 1976; column country_years
-table_annual_all_cause,(a table of the text),,"yll_who_ghe_by_year.csv: sex=ALL, group=all_causes, every year; column standardised_rate"
+table_annual_all_cause,(a table of the text),,"yll_who_ghe_by_year.csv: sex=ALL, group=all_causes, every year; column standardised_rate; an asterisk where amendment11_changes.csv shows a printed value that amendment 11 changed"
 table_benchmarks,(a table of the text),,"posthoc_benchmarks.csv: every row; columns completeness, gbd_all_cause_ratio, benchmarks_agree"
-table_between_versions,(a table of the text),,"posthoc_between_sensitivity.csv: group=all_causes; columns standardised_rate, adjusted_rate, included"
+table_between_versions,(a table of the text),,"posthoc_between_sensitivity.csv: group=all_causes; columns standardised_rate, adjusted_rate, included; an asterisk where amendment11_changes.csv shows a printed value that amendment 11 changed"
 table_by_sex,(a table of the text),,results_by_sex.csv: every row
 table_covid_codes,(a table of the text),,"posthoc_covid_codes.csv: columns covid_group, coronavirus_code_deaths, coronavirus_code_at_most"
 table_groups_kaz,(a table of the text),,"section7_within.csv: iso3=KAZ, sex=ALL, every group; columns early_rate, early_share, early_rank, latest_rate, latest_share, latest_rank, rate_ratio, rate_change_usable, unreliable_coding_change; and yll_who_ghe_by_window.csv: column yll_per_death"
@@ -399,7 +402,7 @@ who_files_date,2 September 2026,'2 September 2026',sources.csv: Last-Modified da
 (typed by hand),\b[A-Z]\d\d(?:\.\d)?(?:-[A-Z]\d\d(?:\.\d)?)?\b,,an ICD-10 code or range of codes
 (typed by hand),\b(?:ICD|МКБ)-(?:9|10)\b,,the name of a revision of the ICD
 (typed by hand),\b[Ll]ist 1(?:01)?\b,,the name of a cause list of the WHO Mortality Database
-(typed by hand),\b(?:[Aa]mendments?|[Ss]ections?|[Ff]igure|Table|rule|item|step) \d+(?:\.\d+)?(?: and \d+(?:\.\d+)?)?,,"a reference to the plan, a figure, a step of the recipe or a table of a source"
+(typed by hand),\b(?:[Aa]mendments?|[Пп]оправк[а-яё]*|[Ss]ections?|[Ff]igure|Table|rule|item|step) \d+(?:\.\d+)?(?: and \d+(?:\.\d+)?)?,,"a reference to the plan (in English or Russian), a figure, a step of the recipe or a table of a source"
 (typed by hand),"\b0[.,]80\b|\b0\.67\b|\b1\.5\b|\b(?:10|20)\s?%|\b100[,\u00a0]000\b",,"a constant of ANALYSIS_PLAN.md (sections 5, 6 and 8)"
 (typed by hand),\bat most 20 codes\b,,the length of the list of most frequent codes in an answer of who-europe-mcp
 (typed by hand),\bages? (?:70-74|75-79|75)\b|\b75 and over\b|\bвозраст 75 лет\b,,an age or age group that names a column of posthoc_kazakhstan_by_age.csv

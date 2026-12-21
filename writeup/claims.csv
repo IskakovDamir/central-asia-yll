@@ -74,3 +74,6 @@ for Turkmenistan's men,,section9_rank_correlations.csv: ill_defined_spread; colu
 turns the fall in cerebrovascular YLL into a rise,снижение потерянных лет сменяется ростом,"section9_differences.csv: ill_defined_spread, TKM, cerebrovascular",True
 across the ten country-windows,,gbd_comparison_spearman.csv and results_by_sex.csv: number of rows,True
 and four of them include the COVID-19 pandemic,Четыре из пяти последних периодов включают пандемию COVID-19,quality_by_window.csv: latest; column years,True
+"with GBD's life table, which does not use the split, they gave the same YLL","с таблицей GBD, где разбивка не нужна, результат не изменился","amendment11_changes.csv: no row of the yll_gbd_* tables, and as many calls of the manifest with the GBD table as with WHO's",True
+no rank of the main analysis changed,ни одно место групп причин в основном анализе не сдвинулось,amendment11_changes.csv: no row of yll_who_ghe_by_window.csv or section7_between.csv in a column of ranks,True
+both corrected by amendment 11,,"amendment11_changes.csv: source=posthoc_between_sensitivity.csv, version=same_years, iso3=KGZ, group=all_causes; both printed rates changed",True

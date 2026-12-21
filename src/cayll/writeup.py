@@ -609,6 +609,30 @@ add("claims_tested_ru", lambda: (float(sum(bool(ru) for _, ru, _, _ in CLAIMS)),
                                  "writeup/claims.csv: rows with a phrase of the Russian summary"), n0)  # fmt: skip
 
 
+# --- amendment 11: what the correction of the infant split changed ------------------------------------------------
+A11 = "amendment11_changes.csv"
+
+
+def corrected(source: str, column: str, how: Callable[[float], str], **where: str) -> bool:
+    """Whether amendment 11 changed a value of a table as it is printed (rows of A11 for that value, printed by how)."""
+    found = rows(A11, source=source, column=column, **where)
+    return any(how(float(r["before"])) != how(float(r["after"])) for r in found)
+
+
+def largest_change(source: str, column: str, **where: str) -> tuple[float, str]:
+    found = rows(A11, source=source, column=column, **where)
+    where_text = ", ".join(f"{k}={v}" for k, v in where.items())
+    return max(abs(float(r["after"]) / float(r["before"]) - 1) for r in found), (
+        f"{A11}: source={source}, column={column}, {where_text}; largest relative change of {len(found)} rows"
+    )
+
+
+add("a11_calls", lambda: (len(rows(A11, source="manifest.csv", version="who_ghe")),
+                          f"{A11}: source=manifest.csv, version=who_ghe; number of rows"), n0)  # fmt: skip
+add("a11_replaced", lambda: (len(rows(A11, source="manifest.csv")), f"{A11}: source=manifest.csv; number of rows"), n0)
+add("a11_max_call_change", lambda: largest_change(YY, "yll", group="all_other"), lambda v: pct(v, 2))
+
+
 def undiscussed_measures() -> set[str]:
     """The HFA-MDB measures of sdr_ratios.csv whose ratios the text does not report (it reports four)."""
     return {r["measure"] for r in table(S)} - {"HFAMDB_113", "HFAMDB_275", "HFAMDB_377", "HFAMDB_782"}
@@ -825,10 +849,12 @@ def table_between_versions() -> tuple[str, str]:
         line = [f"{label}, {'as registered' if column == 'standardised_rate' else 'divided by completeness'}"]
         for c in countries:
             r = rows(BS, variant=variant, iso3=c, group="all_causes")[0]
-            line.append(fmt(r[column], n0) if r["included"] == "True" else "below the rule")
+            mark = "\\*" if corrected(BS, column, n0, version=variant, iso3=c, group="all_causes") else ""
+            line.append(fmt(r[column], n0) + mark if r["included"] == "True" else "below the rule")
         body.append(line)
     return markdown(["Version", *(COUNTRY[LANG][c] for c in countries)], body), (
-        f"{BS}: group=all_causes; columns standardised_rate, adjusted_rate, included")  # fmt: skip
+        f"{BS}: group=all_causes; columns standardised_rate, adjusted_rate, included; an asterisk where "
+        f"{A11} shows a printed value that amendment 11 changed")  # fmt: skip
 
 
 def table_annual_all_cause() -> tuple[str, str]:
@@ -839,10 +865,13 @@ def table_annual_all_cause() -> tuple[str, str]:
         line = [year]
         for c in C:
             found = rows(YY, iso3=c, year=year, sex="ALL", group="all_causes")
-            line.append(fmt(found[0]["standardised_rate"], n0) if found else "no data")
+            mark = "\\*" if corrected(YY, "standardised_rate", n0, iso3=c, period=year, sex="ALL",
+                                        group="all_causes") else ""  # fmt: skip
+            line.append(fmt(found[0]["standardised_rate"], n0) + mark if found else "no data")
         body.append(line)
     return markdown(["Year", *COUNTRY[LANG].values()], body), (
-        f"{YY}: sex=ALL, group=all_causes, every year; column standardised_rate")  # fmt: skip
+        f"{YY}: sex=ALL, group=all_causes, every year; column standardised_rate; an asterisk where {A11} "
+        f"shows a printed value that amendment 11 changed")  # fmt: skip
 
 
 def table_groups(iso3: str) -> tuple[str, str]:
@@ -1228,6 +1257,19 @@ claim("and four of them include the COVID-19 pandemic", "Четыре из пя�
       lambda: sum(r["years"][-4:] >= "2020" for r in rows(Q, window="latest", sex="ALL")) == 4,
       f"{Q}: latest; column years")  # fmt: skip
 
+claim("with GBD's life table, which does not use the split, they gave the same YLL",
+      "с таблицей GBD, где разбивка не нужна, результат не изменился",
+      lambda: not [r for r in table(A11) if r["source"].startswith("yll_gbd_")]
+      and len(rows(A11, source="manifest.csv", version="gbd")) == len(rows(A11, source="manifest.csv", version="who_ghe")),
+      f"{A11}: no row of the yll_gbd_* tables, and as many calls of the manifest with the GBD table as with WHO's")  # fmt: skip
+claim("no rank of the main analysis changed", "ни одно место групп причин в основном анализе не сдвинулось",
+      lambda: not [r for r in table(A11) if r["source"] in (Y, B) and "rank" in r["column"]],
+      f"{A11}: no row of {Y} or {B} in a column of ranks")  # fmt: skip
+claim("both corrected by amendment 11", "",
+      lambda: all(corrected(BS, column, n0, version="same_years", iso3="KGZ", group="all_causes")
+                  for column in ("standardised_rate", "adjusted_rate")),
+      f"{A11}: source={BS}, version=same_years, iso3=KGZ, group=all_causes; both printed rates changed")  # fmt: skip
+
 # --- claims of the manuscript ------------------------------------------------------------------------------------
 # The manuscript (paper/manuscript.template.md) words its statements in its own way, so it lists its own phrases.
 # Each comes with a test of its own, or with the test of a claim above that states the same thing:
@@ -1407,6 +1449,9 @@ paper_claim("{{kaz_latest_share_circulatory}} of YLL in Kazakhstan to {{uzb_late
 paper_claim("Six of the eleven amendments are dated before the results they concern",
             lambda: len(plan_amendments()) == 11 and sum(", before " in h for h in plan_amendments()) == 6,
             "ANALYSIS_PLAN.md: headings of the amendments; eleven in all, six dated before the results they concern")  # fmt: skip
+for en in ("with GBD's life table, which does not use the split, they gave the same YLL",
+           "no rank of the main analysis changed"):  # fmt: skip
+    paper_claim(en, *as_in_writeup(en))
 paper_claim("and every window of the analysis meets this rule",
             lambda: all(r["enough_years"] == "True" for r in table(Q)), f"{Q}: column enough_years")  # fmt: skip
 ILL_DEFINED_CAVEAT = ("TJK", "TKM")  # the latest windows with ill-defined causes at 10% of deaths or more
@@ -1543,8 +1588,11 @@ TYPED = [  # (pattern, what it is and where it comes from); patterns are applied
     (r"\b(?:ICD|МКБ)-(?:9|10)\b", "the name of a revision of the ICD"),
     (r"\b[Ll]ist 1(?:01)?\b", "the name of a cause list of the WHO Mortality Database"),
     (
-        r"\b(?:[Aa]mendments?|[Ss]ections?|[Ff]igure|Table|rule|item|step) \d+(?:\.\d+)?(?: and \d+(?:\.\d+)?)?",
-        "a reference to the plan, a figure, a step of the recipe or a table of a source",
+        (
+            r"\b(?:[Aa]mendments?|[Пп]оправк[а-яё]*|[Ss]ections?|[Ff]igure|Table|rule|item|step) \d+(?:\.\d+)?"
+            r"(?: and \d+(?:\.\d+)?)?"
+        ),
+        "a reference to the plan (in English or Russian), a figure, a step of the recipe or a table of a source",
     ),
     (
         r"\b0[.,]80\b|\b0\.67\b|\b1\.5\b|\b(?:10|20)\s?%|\b100[,\u00a0]000\b",
