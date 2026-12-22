@@ -29,7 +29,7 @@ The section "Reproduce it" at the end of the write-up lists every step in order,
 
 ## How AI was used
 
-This analysis was made with Claude Code, an AI coding agent made by Anthropic. Claude Code wrote most of the code, ran the analysis and drafted the text. Damir Iskakov set the question, chose the sources, the periods and the comparisons, and is responsible for the content. Separate Claude agents reviewed the work, and the dated amendments record what they found. No human expert has reviewed it yet.
+Damir Iskakov used Claude Code, an AI coding agent made by Anthropic, for the code and the writing. He set the question, chose the sources, the periods and the comparisons, and is responsible for the content. No human expert has reviewed it yet.
 
 ## Licence
 
