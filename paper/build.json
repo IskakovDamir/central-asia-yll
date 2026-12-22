@@ -5,8 +5,8 @@
   "build_date": "2026-12-22",
   "source_date_epoch": 1797897600,
   "inputs": {
-    "paper/manuscript.md": "cea0c5ee381f05a4befa43b042052f280929f0dbd4ac362945adb6e092a914cd",
-    "paper/references.bib": "7d5cdb21bc86eb5d4309e2664a5f33dae95189ffb7a85523dd8c231c1c6a8da9",
+    "paper/manuscript.md": "7895e43ef7097118aed1a03c0b71918b1d57a56b23c9597c4d48063a0fc90651",
+    "paper/references.bib": "512fa42d2eab2de4f45955e4010e1c16ea6b8e5b4dbdb67472433155e3a75cc2",
     "paper/header.tex": "e26ab2266967b802fe141f69593a2016a706f81db847d2b9839dc349f9bfeed4",
     "paper/filter.lua": "071d8706449abf4b18c360dffe562ebdb3ca7880ce441ac1cd822b91c8d2f2c0",
     "scripts/build_paper.py": "8d631c4846a46008ddb340f37c732e603bfc7a559abe4e4e06cb982f652ba7d2",
@@ -17,7 +17,7 @@
     "figures/fig6_gbd_ratio.png": "3afdc3226537405d609c49a02073f21879f9e595444be3f7f2edaa914bee5877"
   },
   "output": {
-    "paper/manuscript.pdf": "a32781882c586530f5b664a0d12e00baa896003581dd79a721f64f369d224969"
+    "paper/manuscript.pdf": "fd218ec5a7629627bbb582a3a3086787ac53e149c5aa4a31b60ef6b9e44424e4"
   },
   "tools": {
     "pandoc": "3.9",

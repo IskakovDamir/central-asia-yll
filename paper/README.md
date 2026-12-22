@@ -1,6 +1,6 @@
 # The manuscript
 
-This folder holds a manuscript built from the analysis in this repository, prepared for submission to medRxiv as a preprint. It has not been submitted and has not been peer reviewed, and no human expert has reviewed it yet. Every page of the PDF carries the line "Draft for submission to medRxiv. Not peer reviewed." and line numbers, so that a reader can point to a line in a comment, and the title page gives the date of the draft. Comments go to the [issue tracker of this repository](https://github.com/IskakovDamir/central-asia-yll/issues). How AI was used in this work is described in the section "How AI was used" of the [README of the repository](../README.md#how-ai-was-used).
+This folder holds a manuscript built from the analysis in this repository, prepared for submission to medRxiv as a preprint. It has not been submitted and has not been peer reviewed, and no human expert has reviewed it yet. Every page of the PDF carries the line "Draft for submission to medRxiv. Not peer reviewed." and line numbers, so that a reader can point to a line in a comment, and the title page gives the date of the draft. Comments go to the [issue tracker of this repository](https://github.com/IskakovDamir/central-asia-yll/issues).
 
 ## Files
 
