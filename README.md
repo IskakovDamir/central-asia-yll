@@ -27,10 +27,6 @@ uv run python scripts/check_text.py
 
 The section "Reproduce it" at the end of the write-up lists every step in order, from the pull of WHO's files through `who-europe-mcp` to the figures. The steps that use GBD files are optional: without them `scripts/sections.py` skips the life table sensitivity analysis and the GBD tables stay as committed.
 
-## How AI was used
-
-Damir Iskakov used AI for the code and the writing. He set the question, chose the sources, the periods and the comparisons, and is responsible for the content. No human expert has reviewed it yet.
-
 ## Licence
 
 Code: MIT. Derived tables and figures: computed from WHO, UN and IHME data under their terms, listed in the write-up. Any use of the GBD-derived tables or figures must carry the line "Source: Institute for Health Metrics and Evaluation. Used with permission. All rights reserved."
