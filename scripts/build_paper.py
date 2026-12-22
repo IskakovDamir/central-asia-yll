@@ -53,7 +53,7 @@ RECORD = PAPER / "build.json"
 BUILD = PAPER / "build"
 PYPANDOC = "pypandoc_binary==1.17"
 COMMAND = f"uv run --with {PYPANDOC} python scripts/build_paper.py"
-BUILD_DATE = date(2026, 12, 21)  # the date of the draft on its title page, and SOURCE_DATE_EPOCH for tectonic
+BUILD_DATE = date(2026, 12, 22)  # the date of the draft on its title page, and SOURCE_DATE_EPOCH for tectonic
 ABSTRACT_WORDS = 300  # the longest abstract the manuscript allows itself, labels of its parts included
 AUTHOR_NOTES = re.compile(r"\[(?:To be completed|To be confirmed|the tag is fixed|An expert reader)[^\]]*\]")
 

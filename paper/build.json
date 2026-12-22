@@ -2,14 +2,14 @@
   "built_by": "uv run --with pypandoc_binary==1.17 python scripts/build_paper.py",
   "checked_by": "tests/test_paper_build.py and scripts/build_paper.py --check",
   "mode": "draft",
-  "build_date": "2026-12-21",
-  "source_date_epoch": 1797811200,
+  "build_date": "2026-12-22",
+  "source_date_epoch": 1797897600,
   "inputs": {
-    "paper/manuscript.md": "eab3f4972e689b43436a6daae9f664247aabe354aca2b763da0ccdb4ccb3ee56",
+    "paper/manuscript.md": "d88f7922296df4ff2f925e5f3acbb84db2fa5e2cb0dfb67de53abe44dfd11616",
     "paper/references.bib": "7d5cdb21bc86eb5d4309e2664a5f33dae95189ffb7a85523dd8c231c1c6a8da9",
     "paper/header.tex": "e26ab2266967b802fe141f69593a2016a706f81db847d2b9839dc349f9bfeed4",
     "paper/filter.lua": "071d8706449abf4b18c360dffe562ebdb3ca7880ce441ac1cd822b91c8d2f2c0",
-    "scripts/build_paper.py": "1fdb4ab98c48f8388603f2b743eca6eb3cb0901fb4549270fd3a980e32d9c39e",
+    "scripts/build_paper.py": "8d631c4846a46008ddb340f37c732e603bfc7a559abe4e4e06cb982f652ba7d2",
     "figures/fig1_completeness.png": "f5013783456bc53231ef6b0e0654510d3bba4ceeacdedc734a2b386a706f8220",
     "figures/fig3_kazakhstan_coding.png": "309fe083d546b5502108c8518dc11b6b1bb080f93ce937aca87b6d13cc0bd2ee",
     "figures/fig4_yll_shares.png": "b8f4d28fb2345c814638ded69cefefaaeb91e402991be13ce72b839dd7f2e361",
@@ -17,15 +17,13 @@
     "figures/fig6_gbd_ratio.png": "3afdc3226537405d609c49a02073f21879f9e595444be3f7f2edaa914bee5877"
   },
   "output": {
-    "paper/manuscript.pdf": "07ed35217a2967d0337515878d54c34a332b34e564504cfc4080e128387e9313"
+    "paper/manuscript.pdf": "453043a9bdb80425985e1ba46dc700b313d70391448e753319d7255571b8ca90"
   },
   "tools": {
     "pandoc": "3.9",
     "pypandoc_binary": "1.17",
     "tectonic": "0.17.0",
-    "tectonic_bundle": {
-      "https://relay.fullyjustified.net/default_bundle_v33.tar": "6ffe055852f8faf66c0acbe1a7fb27f87b869a90bad1204f3bf4d9683f597c7c"
-    },
+    "tectonic_bundle": "not found in $TECTONIC_CACHE_DIR",
     "citation_style": "pandoc's built-in Chicago Manual of Style author-date"
   }
 }
