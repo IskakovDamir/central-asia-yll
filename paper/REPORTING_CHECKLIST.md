@@ -53,4 +53,4 @@ These items of RECORD (Benchimol EI and colleagues, PLOS Medicine 2015;12(10):e1
 
 ## What this checklist does not show
 
-A checklist records where information is reported. It does not show that the analysis is right, and GATHER's authors say the same of their own checklist. The analysis and the draft manuscript have been reviewed only by AI reviewers (run as separate agents at the author's request), as the manuscript's statement on the use of AI says, and no human expert has reviewed it yet.
+A checklist records where information is reported. It does not show that the analysis is right, and GATHER's authors say the same of their own checklist. The analysis and the draft manuscript have been reviewed only by AI reviewers (run as separate agents at the author's request), as the manuscript's Methods and Limitations say, and no human expert has reviewed it yet.
